@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ikon yang bentuknya mengikuti HP, untuk Android 8 ke atas. -->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Lapisan belakang ikon. -->
+    <background android:drawable="@color/ic_launcher_background" />
+    <!-- Lapisan depan ikon, berisi logo. -->
+    <foreground android:drawable="@drawable/ic_launcher_foreground" />
+    <!-- Versi satu warna untuk ikon bertema di Android 13 ke atas. -->
+    <monochrome android:drawable="@drawable/ic_launcher_foreground" />
+</adaptive-icon>
