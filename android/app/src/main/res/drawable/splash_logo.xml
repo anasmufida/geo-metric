@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Logo splash dengan kanvas 288dp, ukuran ikon splash Android 12. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="288dp"
+    android:height="288dp"
+    android:viewportWidth="288"
+    android:viewportHeight="288">
+    <!-- Kecilkan logo menjadi 192dp dan letakkan di tengah. -->
+    <group
+        android:scaleX="0.375"
+        android:scaleY="0.375"
+        android:translateX="48"
+        android:translateY="48">
+        <!-- Petak kiri dengan lengkung luar. -->
+        <path
+            android:fillColor="#000000"
+            android:pathData="M151.348,312.368C109.171,270.191 109.171,201.809 151.348,159.632C156.034,154.946 163.632,154.946 168.318,159.632L236.2,227.515C240.887,232.201 240.887,239.799 236.2,244.485L168.318,312.368C163.632,317.054 156.034,317.054 151.348,312.368Z" />
+        <!-- Petak atas dengan lengkung luar. -->
+        <path
+            android:fillColor="#000000"
+            android:pathData="M179.635,148.315C174.949,143.629 174.949,136.031 179.635,131.345C221.812,89.168 290.194,89.168 332.37,131.345C337.057,136.031 337.057,143.629 332.37,148.315L264.488,216.198C259.802,220.884 252.204,220.884 247.517,216.198L179.635,148.315Z" />
+        <!-- Putar petak bawah 45 derajat. -->
+        <group
+            android:pivotX="171.15"
+            android:pivotY="332.17"
+            android:rotation="-45">
+            <!-- Petak bawah yang menjadi ujung pin. -->
+            <path
+                android:fillColor="#000000"
+                android:pathData="M183.15,332.17H279.15A12,12 0 0 1 291.15,344.17V440.17A12,12 0 0 1 279.15,452.17H183.15A12,12 0 0 1 171.15,440.17V344.17A12,12 0 0 1 183.15,332.17Z" />
+        </group>
+        <!-- Lingkaran di sisi kanan. -->
+        <path
+            android:fillColor="#000000"
+            android:pathData="M288.7,236A51.8,51.8 0 1 1 392.3,236A51.8,51.8 0 1 1 288.7,236Z" />
+    </group>
+</vector>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Kumpulan pengaturan yang dibaca Android. -->
+<resources>
+    <!-- Tema saat aplikasi baru dibuka, sebelum Flutter siap. -->
+    <style name="LaunchTheme" parent="@android:style/Theme.Light.NoTitleBar">
+        <!-- Latar putih dan logo, agar tidak ada jeda kosong sebelum Flutter tampil. -->
+        <item name="android:windowBackground">@drawable/launch_background</item>
+        <!-- Warna latar splash di Android 12 ke atas. -->
+        <item name="android:windowSplashScreenBackground">@android:color/white</item>
+        <!-- Logo di tengah splash di Android 12 ke atas. -->
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_logo</item>
+        <!-- Ikon status bar gelap agar terbaca di latar putih. -->
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+    <!-- Tema jendela setelah splash native selesai. -->
+    <style name="NormalTheme" parent="@android:style/Theme.Light.NoTitleBar">
+        <!-- Latar putih dan logo, agar tidak ada jeda kosong sebelum Flutter tampil. -->
+        <item name="android:windowBackground">@drawable/launch_background</item>
+        <!-- Ikon status bar gelap agar terbaca di latar putih. -->
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+</resources>
