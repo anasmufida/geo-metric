@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../core/theme/app_colors.dart';
+import '../core/theme/app_theme.dart';
 import '../features/home/home_page.dart';
 import '../features/splash/splash_gate.dart';
 import 'startup.dart';
@@ -20,17 +20,7 @@ class GeoMetricApp extends StatelessWidget {
       // Hilangkan pita "DEBUG" di pojok layar.
       debugShowCheckedModeBanner: false,
       // Tema untuk semua halaman.
-      theme: ThemeData(
-        // Font bawaan untuk semua teks.
-        fontFamily: 'Poppins',
-        // Buat susunan warna dari satu warna dasar.
-        colorScheme: ColorScheme.fromSeed(
-          // Warna dasar aplikasi.
-          seedColor: AppColors.ink,
-          // Warna latar halaman.
-          surface: AppColors.paper,
-        ),
-      ),
+      theme: AppTheme.light,
       // Halaman pertama dibungkus splash.
       home: SplashGate(
         // Pekerjaan yang harus selesai dulu.
