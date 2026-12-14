@@ -1,6 +1,6 @@
 # ADR-003: Riverpod untuk state dan DI
 
-**Status:** Proposed. Bahan diskusi, belum disetujui dan belum diterapkan.
+**Status:** Accepted, 28 Desember 2026, sebagai bagian dari [ADR-002](ADR-002-arsitektur.md). Belum dipasang di kode.
 
 ## Permasalahan
 

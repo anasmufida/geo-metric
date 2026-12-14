@@ -1,6 +1,8 @@
 # ADR-002: Feature-first dengan tiga lapisan
 
-**Status:** Proposed. Bahan diskusi, belum disetujui dan belum diterapkan.
+**Status:** Accepted, 28 Desember 2026. Baru sebagian ada di kode.
+
+**Bentuk akhir:** mengikuti Pragmatic Clean Architecture proyek SiberHD Outlet, dengan lapisan `data`, `domain`, dan `presentation`. Penyesuaiannya ada di [README.md](../README.md).
 
 ## Permasalahan
 
@@ -49,7 +51,6 @@ Batas dilanggar perlahan, misalnya widget memanggil SQL.
 ## Hal yang perlu divalidasi
 
 - Tinjau satu alur contoh di atas kertas: simpan bidang
-- Persetujuan Anda atas nama folder
 
 ## Referensi
 

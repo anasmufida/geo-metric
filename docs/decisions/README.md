@@ -1,12 +1,12 @@
 # Keputusan arsitektur (ADR)
 
-Belum ada yang berstatus Accepted. **Proposed** siap diputuskan. **Pending Validation** butuh uji atau sumber resmi dulu.
+ADR 002 dan 003 sudah **Accepted**. **Proposed** siap diputuskan. **Pending Validation** butuh uji atau sumber resmi dulu.
 
 | ADR | Keputusan | Status |
 |---|---|---|
 | [001](ADR-001-lingkup-produk.md) | Lingkup produk | Proposed |
-| [002](ADR-002-arsitektur.md) | Feature-first dengan tiga lapisan | Proposed |
-| [003](ADR-003-state-management.md) | Riverpod untuk state dan DI | Proposed |
+| [002](ADR-002-arsitektur.md) | Feature-first dengan tiga lapisan | Accepted |
+| [003](ADR-003-state-management.md) | Riverpod untuk state dan DI | Accepted |
 | [004](ADR-004-database.md) | sqflite dengan tabel relasional | Proposed |
 | [005](ADR-005-koordinat-dan-zona.md) | WGS84 disimpan, satu zona TM-3 per bidang | Proposed |
 | [006](ADR-006-metode-ukur.md) | Luas dan keliling pada bidang TM-3 | Proposed |
@@ -31,7 +31,7 @@ ADR (Architecture Decision Record) mencatat **satu** keputusan: masalahnya, pili
 |---|---|
 | Proposed | Bahan keputusan lengkap, menunggu Anda |
 | Pending Validation | Ada fakta yang harus dibuktikan dulu |
-| Accepted | Disetujui Anda. Belum ada satu pun |
+| Accepted | Disetujui Anda |
 
 **Latihan:** tutup bagian Rekomendasi, pilih sendiri alternatifnya, lalu bandingkan alasan Anda.
 
