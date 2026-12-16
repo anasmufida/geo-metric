@@ -149,4 +149,22 @@ void main() {
       await tester.pumpAndSettle();
     });
   }
+
+  // Tes pengaturan iOS yang berubah saat aplikasi terbuka.
+  testWidgets('Reduce Motion iOS langsung diikuti halaman', (tester) async {
+    await open(tester, const GeoMetricApp());
+    await tester.pumpAndSettle();
+    // Membaca pengaturan dari halaman yang sedang tampil.
+    bool isReduced() =>
+        MediaQuery.disableAnimationsOf(tester.element(find.text('Beranda')));
+    expect(isReduced(), isFalse);
+    // Nyalakan, lalu matikan lagi.
+    for (final value in [true, false]) {
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          FakeAccessibilityFeatures(reduceMotion: value);
+      await tester.pump();
+      expect(isReduced(), value);
+    }
+    tester.platformDispatcher.clearAccessibilityFeaturesTestValue();
+  });
 }
