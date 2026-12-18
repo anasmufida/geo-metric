@@ -4,9 +4,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:geo_metric/app/app.dart';
 import 'package:geo_metric/app/startup.dart';
+import 'package:geo_metric/features/home/presentation/pages/home_page.dart';
 import 'package:geo_metric/features/splash/splash_gate.dart';
 import 'package:geo_metric/features/splash/splash_logo.dart';
 import 'package:geo_metric/features/splash/splash_view.dart';
+
+import 'features/home/fake_tiles.dart';
 
 // Lingkungan tes yang menganggap frame pertama langsung tampil di layar.
 class SplashTestBinding extends AutomatedTestWidgetsFlutterBinding {
@@ -39,11 +42,13 @@ Future<void> open(WidgetTester tester, Widget widget) async {
 void main() {
   // Pakai lingkungan tes di atas.
   SplashTestBinding();
+  // Siapkan gambar tile tiruan.
+  setUpAll(FakeTiles.prepare);
 
   // Tes alur normal dari splash ke Beranda.
   testWidgets('splash tampil lalu hilang dan Beranda terlihat', (tester) async {
     // Buka aplikasi.
-    await open(tester, const GeoMetricApp());
+    await open(tester, const GeoMetricApp(createTiles: FakeTiles.loaded));
     // Pastikan splash tampil.
     expect(find.byType(SplashView), findsOneWidget);
 
@@ -52,7 +57,7 @@ void main() {
     // Pastikan splash sudah hilang.
     expect(find.byType(SplashView), findsNothing);
     // Pastikan Beranda terlihat.
-    expect(find.text('Beranda'), findsOneWidget);
+    expect(find.byType(HomePage), findsOneWidget);
   });
 
   // Tes halaman tidak muncul sebelum data siap.
@@ -152,11 +157,11 @@ void main() {
 
   // Tes pengaturan iOS yang berubah saat aplikasi terbuka.
   testWidgets('Reduce Motion iOS langsung diikuti halaman', (tester) async {
-    await open(tester, const GeoMetricApp());
+    await open(tester, const GeoMetricApp(createTiles: FakeTiles.loaded));
     await tester.pumpAndSettle();
     // Membaca pengaturan dari halaman yang sedang tampil.
     bool isReduced() =>
-        MediaQuery.disableAnimationsOf(tester.element(find.text('Beranda')));
+        MediaQuery.disableAnimationsOf(tester.element(find.byType(HomePage)));
     expect(isReduced(), isFalse);
     // Nyalakan, lalu matikan lagi.
     for (final value in [true, false]) {

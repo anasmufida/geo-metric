@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../core/map/map_config.dart';
+import '../core/map/network_tiles.dart';
 import '../core/theme/app_theme.dart';
-import '../features/home/home_page.dart';
+import '../features/home/presentation/pages/home_page.dart';
 import '../features/splash/splash_gate.dart';
 import 'reduced_motion_scope.dart';
 import 'startup.dart';
@@ -9,7 +11,10 @@ import 'startup.dart';
 // Widget paling atas, tidak menyimpan data yang berubah.
 class GeoMetricApp extends StatelessWidget {
   // Constructor const agar Flutter bisa memakai ulang widget ini.
-  const GeoMetricApp({super.key});
+  const GeoMetricApp({super.key, this.createTiles = NetworkTiles.create});
+
+  // Pembuat pengambil tile peta. Bisa diganti saat tes.
+  final TileProviderFactory createTiles;
 
   // Menyusun tampilan aplikasi.
   @override
@@ -29,7 +34,7 @@ class GeoMetricApp extends StatelessWidget {
         // Pekerjaan yang harus selesai dulu.
         steps: startupSteps,
         // Halaman yang disusun setelah pekerjaan selesai.
-        builder: (context) => const HomePage(),
+        builder: (context) => HomePage(createTiles: createTiles),
       ),
     );
   }

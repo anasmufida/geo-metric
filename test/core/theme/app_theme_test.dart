@@ -5,6 +5,8 @@ import 'package:geo_metric/core/theme/app_colors.dart';
 import 'package:geo_metric/core/theme/app_dimens.dart';
 import 'package:geo_metric/core/theme/app_theme.dart';
 
+import '../../features/home/fake_tiles.dart';
+
 // Menampilkan satu widget dengan tema aplikasi.
 Future<void> show(WidgetTester tester, Widget child) {
   // Letakkan widget di tengah halaman kosong.
@@ -52,7 +54,7 @@ void main() {
   // Tes tema benar-benar dipakai aplikasi.
   testWidgets('aplikasi memakai AppTheme', (tester) async {
     // Buka aplikasi.
-    await tester.pumpWidget(const GeoMetricApp());
+    await tester.pumpWidget(const GeoMetricApp(createTiles: FakeTiles.loaded));
     // Ambil kerangka aplikasi.
     final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
     // Pastikan temanya sama.
