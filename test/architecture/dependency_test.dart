@@ -97,6 +97,13 @@ List<String> findViolations(Map<String, String> sources) {
       if (isToken && !_isFoundation(target)) {
         violations.add('token: $path -> $target');
       }
+      // Bagian core lain, misalnya peta, tidak boleh mengenal layar.
+      if (path.startsWith('lib/core/') &&
+          !isToken &&
+          target.startsWith('lib/') &&
+          !target.startsWith('lib/core/')) {
+        violations.add('core: $path -> $target');
+      }
       // Widget bersama hanya boleh memakai token dan sesamanya.
       if (isShared &&
           !_isFoundation(target) &&
@@ -233,6 +240,10 @@ void main() {
               "export 'package:geo_metric/features/b.dart';",
         },
         'token: lib/core/constants/a.dart -> lib/features/b.dart',
+      ),
+      'pengaturan peta memakai fitur': (
+        {'lib/core/map/a.dart': "import '../../features/home/b.dart';"},
+        'core: lib/core/map/a.dart -> lib/features/home/b.dart',
       ),
       'widget bersama memakai fitur lewat import relatif': (
         {'lib/shared/widgets/a.dart': "import '../../features/map/b.dart';"},
