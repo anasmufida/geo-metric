@@ -131,17 +131,19 @@ Kode saat ini juga memakai `latlong2`, `image`, `intl`, `uuid`, `shared_preferen
 
 ## Tile peta
 
-Ketentuan OSM **sudah dibaca** [P-30]. Perjanjian Esri **Pending Validation** [P-32]. Dari sumber lokal: flutter_map 8.4.0 menampilkan peringatan khusus saat server publik OpenStreetMap dipakai, serta mengaktifkan cache tile bawaan sampai 1 GB.
+Ketentuan OSM **sudah dibaca** [P-30]. Perjanjian ArcGIS Location Platform juga **sudah dibaca** [P-63]. Pemakaian Esri **Deferred**, menunggu akun dan kunci. Dari sumber lokal: flutter_map 8.4.0 menampilkan peringatan khusus saat server publik OpenStreetMap dipakai, serta mengaktifkan cache tile bawaan sampai 1 GB.
 
 | Pertanyaan | OSM | Esri |
 |---|---|---|
-| Boleh untuk aplikasi yang didistribusikan? | Ya dengan syarat, tanpa jaminan layanan | Tunduk pada Esri Master License Agreement, belum dibaca |
-| Perlu akun atau API key? | Tidak disebut. User-Agent unik wajib | Pending Validation |
+| Boleh untuk aplikasi yang didistribusikan? | Ya dengan syarat, tanpa jaminan layanan | Ya lewat akun ArcGIS Location Platform, dengan ketentuan untuk pengguna aplikasi [P-63] |
+| Perlu akun atau API key? | Tidak disebut. User-Agent unik wajib | Ya, menurut dokumentasi Esri [P-60], [P-61] |
 | Atribusi | © OpenStreetMap contributors, terlihat di peta | Esri, Vantor, Earthstar Geographics, and the GIS User Community. "Powered by Esri" [P-34] |
 | Cache dan unduh massal | Ikuti header cache. Unduh massal dan luring dilarang | Layer ini bukan untuk ekspor tile luring |
 | Citra di dalam PDF | Boleh dengan kredit di samping peta dan alamat openstreetmap.org/copyright [P-31] | Pending Validation |
 
 Uraian lengkap ada di [technical-research.md](technical-research.md).
+
+**Terpasang sejak Phase 02:** `flutter_map` 8.4.0 untuk peta dan `latlong2` 0.10.1 (Apache-2.0) untuk tipe koordinat. `latlong2` sudah dibawa `flutter_map`, tetapi ditulis sendiri karena kode mengimpornya langsung.
 
 Akibat untuk rancangan: atur User-Agent sendiri, jangan sediakan unduhan peta, jangan menjanjikan peta luring, dan tampilkan atribusi. Kode saat ini memuat tile CARTO yang tidak ada di New Flow.
 
