@@ -1,0 +1,20 @@
+targets:
+  $default:
+    builders:
+      drift_dev:
+        # Hanya folder ini yang memerlukan kode buatan.
+        generate_for:
+          - lib/core/database/**
+        options:
+          # Aplikasi memakai DAO sendiri, bukan pengelola bawaan Drift.
+          generate_manager: false
+          # Berkas database yang skemanya dicatat setiap versi.
+          databases:
+            app_database: lib/core/database/app_database.dart
+          schema_dir: drift_schemas/
+          test_dir: test/drift/
+          sql:
+            dialect: sqlite
+            options:
+              # Fitur SQL diperiksa untuk SQLite yang ikut dalam aplikasi.
+              version: "3.50"
