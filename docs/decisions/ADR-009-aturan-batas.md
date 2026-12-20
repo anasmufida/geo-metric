@@ -1,0 +1,56 @@
+# ADR-009: Foto di garis batas ikut menjadi dokumentasi
+
+**Status:** Proposed. Bahan diskusi, belum disetujui dan belum diterapkan.
+
+## Permasalahan
+
+Foto yang tepat berada di garis batas dihitung di dalam atau di luar?
+
+## Konteks
+
+Foto patok sering di-snap tepat ke sudut. Ray casting tidak menentukan hasil untuk titik di batas [P-22].
+
+## Alternatif solusi
+
+1. **Dianggap di luar**
+2. **Dianggap di dalam, toleransi 0,01 m**
+3. **Dianggap di dalam, toleransi sebesar akurasi GPS**
+
+## Cara kerja setiap alternatif
+
+1. **Dianggap di luar.** Hanya bagian dalam yang dihitung.
+2. **Dianggap di dalam, toleransi 0,01 m.** Jarak ke sisi diperiksa lebih dulu.
+3. **Dianggap di dalam, toleransi sebesar akurasi GPS.** Batas dilebarkan beberapa meter.
+
+## Kelebihan dan kekurangan
+
+| # | Kelebihan | Kekurangan |
+|---|---|---|
+| 1 | Definisi tegas | Foto patok justru tidak ikut |
+| 2 | Foto patok ikut, hasil konsisten | Foto yang meleset beberapa meter tetap di luar |
+| 3 | Foto yang meleset ikut | Foto lahan tetangga dapat ikut |
+
+## Trade-off
+
+Kelengkapan dokumentasi ditukar dengan risiko mengambil foto milik lahan lain.
+
+## Rekomendasi
+
+Alternatif 2. Untuk bidang dari titik foto, foto sumber selalu ditautkan tanpa uji lokasi.
+
+## Alasan rekomendasi
+
+Sesuai kebiasaan memotret patok dan mudah dijelaskan.
+
+## Risiko
+
+Pengguna heran karena foto dekat batas tidak ikut.
+
+## Hal yang perlu divalidasi
+
+- Contoh nyata foto di sekitar batas
+- Persetujuan BR-13
+
+## Referensi
+
+[P-22]. Rincian di [references.md](../references.md).
