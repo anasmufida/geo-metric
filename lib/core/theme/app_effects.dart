@@ -83,6 +83,8 @@ abstract final class AppMotion {
   );
   // Lama perpindahan tab aktif.
   static const move = Duration(milliseconds: 260);
+  // Lama pergantian isi panel.
+  static const dissolve = Duration(milliseconds: 160);
   // Lama sheet muncul.
   static const sheetOpen = Duration(milliseconds: 340);
   // Lama sheet menutup.
@@ -99,6 +101,10 @@ abstract final class AppMotion {
   // Lama perpindahan, atau nol jika gerakan dikurangi.
   static Duration moveOf(BuildContext context) =>
       isReduced(context) ? Duration.zero : move;
+
+  // Lama pergantian isi, atau nol jika gerakan dikurangi.
+  static Duration dissolveOf(BuildContext context) =>
+      isReduced(context) ? Duration.zero : dissolve;
 
   // Kekuatan buram halaman di belakang sheet.
   static const sheetBlur = 3.0;

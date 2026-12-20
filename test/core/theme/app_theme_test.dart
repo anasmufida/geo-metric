@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:geo_metric/app/app.dart';
 import 'package:geo_metric/core/theme/app_colors.dart';
@@ -54,7 +55,9 @@ void main() {
   // Tes tema benar-benar dipakai aplikasi.
   testWidgets('aplikasi memakai AppTheme', (tester) async {
     // Buka aplikasi.
-    await tester.pumpWidget(const GeoMetricApp(createTiles: FakeTiles.loaded));
+    await tester.pumpWidget(
+      const ProviderScope(child: GeoMetricApp(createTiles: FakeTiles.loaded)),
+    );
     // Ambil kerangka aplikasi.
     final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
     // Pastikan temanya sama.
