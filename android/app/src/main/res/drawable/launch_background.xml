@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Modify this file to customize your launch splash screen -->
+<!-- Susunan lapisan splash yang dipakai sebagai latar jendela. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Lapisan bawah: latar putih. -->
     <item android:drawable="@android:color/white" />
-
-    <!-- You can insert your own image assets here -->
-    <!-- <item>
-        <bitmap
-            android:gravity="center"
-            android:src="@mipmap/launch_image" />
-    </item> -->
+    <!-- Lapisan atas: logo 288dp di tengah layar. -->
+    <item
+        android:width="288dp"
+        android:height="288dp"
+        android:drawable="@drawable/splash_logo"
+        android:gravity="center" />
 </layer-list>
