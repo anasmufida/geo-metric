@@ -1,6 +1,6 @@
 # Inventaris layar New Flow
 
-Sumber: Figma "Apps GIS", halaman **New Flow** (`28:44828`). Jumlah frame dibaca langsung lewat Figma MCP: **116 layar** dan **21 label kelompok**, semuanya 390 × 844. Awalnya ada 117 layar. Atas permintaan Anda, 25.01 Pengaturan dan 25.06 Tentang dihapus pada 27 Desember 2026. Setelah itu 24.05 ditambahkan untuk pesan "Berkas tersimpan" (usulan A4).
+Sumber: Figma "Apps GIS", halaman **New Flow** (`28:44828`). Jumlah frame dibaca langsung lewat Figma MCP: **119 layar** dan **22 label kelompok**, semuanya 390 × 844. Awalnya ada 117 layar. Atas permintaan Anda, 25.01 Pengaturan dan 25.06 Tentang dihapus pada 27 Desember 2026. Setelah itu 24.05 ditambahkan untuk pesan "Berkas tersimpan" (usulan A4), dan 00.01 sampai 00.03 Splash pada 28 Desember 2026.
 
 Isi tabel dibuat dari ekspor `GeoMetric-UI.json`. Pada 27 Desember 2026 nama 84 layar diseragamkan di Figma menjadi bentuk **Tugas / Keadaan**, dan kolom Nama di bawah mengikuti nama baru. Nomor layar tidak berubah. Beberapa istilah di layar juga disamakan, sehingga ekspor JSON tidak lagi sama persis dengan Figma. Dua layar yang dihapus sudah dikeluarkan dari tabel. Relasi prototipe diambil dari ekspor itu dan tidak dibandingkan satu per satu dengan file langsung.
 
@@ -51,6 +51,9 @@ Jenis frame: Variasi 51, Halaman 28, Sheet 20, Dialog 12, Root 4, Sistem 1.
 
 | Screen ID | Nama | Tujuan | Entry | Exit | Jenis | UI state | Widget Flutter | Node ID |
 |---|---|---|---|---|---|---|---|---|
+| 00.01 | Splash / Native | Tampil dari sistem sebelum Flutter siap. | - | 00.02 | Sistem | Memuat | Splash bawaan Android dan iOS | `81:7609` |
+| 00.02 | Splash / Memuat | Memuat data dan menyusun Beranda di belakang layar. | 00.01 | 00.03 | Sistem | Memuat | SplashPage | `81:7593` |
+| 00.03 | Splash / Siap | Bar penuh, lalu memudar ke Beranda. | 00.02 | 01.01 | Variasi 00.02 | Success | SplashPage | `81:7619` |
 | 01.01 | Beranda | Pilih Foto Geotag atau Buat Bidang. Ketuk peta kecil untuk masuk ke peta survei. | 01.02, 18.01, 18.02, 18.03, 18.04, 18.05 (+2) | 18.01, 01.02, Position=Moving, 03.01, 01.03 | Root | Success, berisi data | HomePage | `28:44829` |
 
 ## Peta

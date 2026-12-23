@@ -42,6 +42,8 @@ flowchart TD
     P["01.02 Peta"]
     R["18.01 / 18.02 Riwayat"]
   end
+  N["00.01 Splash native"] --> S["00.02 Splash memuat"]
+  S -->|data siap| H
   H -->|Foto Geotag| M["03.01 Pilih posisi"]
   P -->|Foto Geotag| M
   H -->|Buat Bidang| B["01.03 Pilih metode"]

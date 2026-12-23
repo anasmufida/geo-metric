@@ -85,6 +85,42 @@ Di layar 03.01, ikon 32 px berada di kotak 52 px, radius 12, warna `#F0F0F0`, me
 
 Di Figma, ikon ini adalah komponen `Solar/Duotone/camera` dan `Solar/Duotone/measure`. Isinya bentuk vektor yang digambar ulang mengikuti SVG Solar, bukan hasil impor SVG, karena alat Figma yang dipakai tidak bisa mengimpor SVG. Warnanya terikat ke token `Color/Route`. Lengkung kecil di sekitar punuk kamera dan sudut dalam penggaris sedikit berbeda dari aslinya. Untuk Flutter, pakai berkas SVG di tabel karena itu bentuk aslinya. Versi PNG lama disimpan sebagai `camera-png` dan `measure-png`.
 
+### Splash dan ikon aplikasi
+
+Pembukaan aplikasi terdiri dari tiga keadaan, mengikuti pola Mokapin:
+
+| Layar | Isi | Siapa yang menampilkan |
+|---|---|---|
+| 00.01 Splash / Native (`81:7609`) | Latar putih dan simbol di tengah | Android atau iOS, sebelum Flutter siap |
+| 00.02 Splash / Memuat (`81:7593`) | Simbol yang sama, bar loading, dan nama aplikasi | Flutter |
+| 00.03 Splash / Siap (`81:7619`) | Bar penuh, lalu memudar ke Beranda | Flutter |
+
+Simbolnya berada di titik dan ukuran yang sama di ketiga layar, sehingga perpindahan dari splash native ke splash Flutter tidak terlihat meloncat. Karena itu splash native hanya berisi simbol: posisi teks di splash sistem berbeda-beda antar versi Android. Bar berukuran 96 × 3, jalur `#F0F0F0`, isi Ink.
+
+**Yang dimuat di balik splash (diputuskan 28 Desember 2026):** data dan Beranda saja. Urutannya: buka database, baca daftar titik foto dan bidang, baca status izin lokasi dan kamera, lalu susun Beranda di belakang splash. Membaca status izin tidak memunculkan dialog izin.
+
+Halaman lain, termasuk Peta, Riwayat, dan kamera, dibuat saat dibuka. Alasannya: menyusun semua halaman sekaligus membuat aplikasi lebih lama terbuka, memakai lebih banyak memori, dan bisa menyalakan kamera atau GPS sebelum dibutuhkan.
+
+**Aturan bar:** maju sesuai langkah yang selesai, bukan pewaktu palsu. Splash tidak menunggu internet atau sinyal GPS, supaya aplikasi tetap terbuka saat offline. Jika database gagal dibuka, tampilkan pesan dan tombol coba lagi; layar ini belum digambar.
+
+**Sudah dipasang di kode (28 Desember 2026):**
+
+- **Splash native:** Android 12 ke atas memakai `values-v31/styles.xml`, Android 7 sampai 11 memakai `launch_background.xml`, dan iOS memakai `LaunchScreen.storyboard`.
+- **Splash Flutter:** `lib/features/splash/`. Splash native ditahan sampai logo selesai dibaca, dan bar baru bergerak setelah splash Flutter tampil di layar.
+- **Animasi penutup Android 12 dimatikan** di `MainActivity.kt`, karena membuat logo berkedip saat berganti.
+- **Pekerjaan awal** didaftarkan di `lib/app/startup.dart`. Daftarnya masih kosong karena database belum dibuat, jadi saat ini bar hanya menunggu Beranda sementara.
+- **Jika gagal**, splash menampilkan "Data gagal dimuat" dan tombol "Coba lagi". Tampilannya masih sederhana karena belum digambar di Figma.
+
+Splash memakai `assets/logo/geometric-mark.png` (192, tersedia 1x sampai 4x). Logo SVG resmi juga disalin ke `assets/logo/`. Font Poppins ada di `assets/fonts/poppins/`, dari ketebalan 100 sampai 900 tanpa versi miring.
+
+Ikon aplikasi memakai versi gelap (simbol putih, latar hitam) dan sudah dipasang di proyek:
+
+| Platform | Berkas | Catatan |
+|---|---|---|
+| Android 8 ke atas | `mipmap-anydpi-v26/ic_launcher.xml` | Ikon adaptif: latar `#000000`, simbol vektor `drawable/ic_launcher_foreground.xml`, dan versi satu warna untuk ikon bertema |
+| Android 7 | `mipmap-*/ic_launcher.png` | PNG 48 sampai 192 dengan sudut membulat |
+| iOS | `AppIcon.appiconset` | PNG 20 sampai 1024, persegi penuh tanpa transparansi, karena iOS yang membulatkan sudutnya |
+
 ### Susunan Beranda
 
 | Bagian | Posisi dan ukuran | Isi |
