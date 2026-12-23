@@ -1,0 +1,37 @@
+import '../tables/parcels.drift';
+import '../tables/photo_points.drift';
+
+-- Daftar ringkas dari yang terbaru. Koordinat sudut tidak ikut dibaca.
+parcelSummaries AS ParcelSummaryRow:
+SELECT
+  parcels.**,
+  (SELECT count(*) FROM parcel_vertices
+    WHERE parcel_vertices.parcel_id = parcels.id) AS vertex_count
+FROM parcels
+ORDER BY parcels.created_at DESC, parcels.id DESC;
+
+-- Semua bidang beserta sudutnya, satu baris untuk satu sudut.
+parcelOutlines AS ParcelVertexJoin:
+SELECT parcels.**, parcel_vertices.**
+FROM parcels
+LEFT JOIN parcel_vertices ON parcel_vertices.parcel_id = parcels.id
+ORDER BY parcels.created_at DESC, parcels.id DESC, parcel_vertices.sequence;
+
+-- Satu bidang beserta sudutnya.
+parcelOutlineById AS ParcelVertexJoin:
+SELECT parcels.**, parcel_vertices.**
+FROM parcels
+LEFT JOIN parcel_vertices ON parcel_vertices.parcel_id = parcels.id
+WHERE parcels.id = :id
+ORDER BY parcel_vertices.sequence;
+
+-- Titik foto yang masih ada di antara identitas yang ditanyakan.
+photoIdsIn:
+SELECT id FROM photo_points WHERE id IN :ids;
+
+-- Hanya nama dan waktu ubah yang berganti.
+-- Waktu ubah tidak pernah lebih awal dari waktu dibuat, walaupun jam HP mundur.
+renameParcelById:
+UPDATE parcels
+SET name = :name, updated_at = max(created_at, :updatedAt)
+WHERE id = :id;

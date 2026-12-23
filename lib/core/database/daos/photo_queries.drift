@@ -1,0 +1,23 @@
+import '../tables/photo_points.drift';
+
+-- Semua titik foto dari yang terbaru.
+allPhotoPoints:
+SELECT * FROM photo_points ORDER BY captured_at DESC, number DESC;
+
+-- Satu titik foto.
+photoPointById:
+SELECT * FROM photo_points WHERE id = :id;
+
+-- Nama berkas yang masih punya data.
+photoFileNames:
+SELECT file_name FROM photo_points;
+
+-- Nomor untuk titik berikutnya.
+nextPhotoNumber:
+SELECT coalesce(max(number), 0) + 1 FROM photo_points;
+
+-- Hanya nama dan waktu ubah yang berganti.
+renamePhotoById:
+UPDATE photo_points
+SET name = :name, updated_at = max(created_at, :updatedAt)
+WHERE id = :id;

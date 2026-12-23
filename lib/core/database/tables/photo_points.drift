@@ -1,0 +1,44 @@
+-- Satu baris untuk satu foto. Gambarnya sendiri disimpan sebagai berkas.
+CREATE TABLE photo_points (
+  -- Identitas acak. Tidak berubah walaupun nama titik diganti.
+  id TEXT NOT NULL PRIMARY KEY CHECK (length(id) > 0),
+
+  -- Nomor di peta. Titik lain tidak bernomor ulang saat satu dihapus.
+  number INTEGER NOT NULL UNIQUE CHECK (number > 0),
+
+  -- Nama dari pengguna. Dua titik boleh bernama sama.
+  name TEXT NOT NULL CHECK (length(trim(name)) > 0),
+
+  -- Asal koordinat. Nilai direct berarti posisi HP saat memotret.
+  method TEXT NOT NULL CHECK (method IN ('direct')),
+
+  -- Letak dalam derajat WGS84, tanpa pembulatan.
+  latitude REAL NOT NULL CHECK (latitude BETWEEN -90 AND 90),
+  longitude REAL NOT NULL CHECK (longitude BETWEEN -180 AND 180),
+
+  -- Akurasi mendatar dalam meter menurut HP.
+  accuracy_m REAL NOT NULL CHECK (accuracy_m >= 0),
+
+  -- Cara posisi diminta dari HP.
+  fix_source TEXT NOT NULL CHECK (fix_source IN ('stream', 'single')),
+
+  -- Waktu posisi diukur dan waktu memotret, dalam milidetik UTC sejak 1970.
+  fixed_at INTEGER NOT NULL CHECK (fixed_at > 0),
+  captured_at INTEGER NOT NULL CHECK (captured_at > 0),
+
+  -- Nama berkas saja. Folder aplikasi bisa berpindah setelah pembaruan.
+  file_name TEXT NOT NULL UNIQUE
+    CHECK (length(file_name) > 0 AND instr(file_name, '/') = 0),
+
+  -- Ukuran gambar dalam piksel.
+  width_px INTEGER NOT NULL CHECK (width_px > 0),
+  height_px INTEGER NOT NULL CHECK (height_px > 0),
+
+  -- Waktu disimpan dan waktu nama terakhir diubah.
+  created_at INTEGER NOT NULL CHECK (created_at > 0),
+  updated_at INTEGER NOT NULL CHECK (updated_at >= created_at)
+) STRICT AS PhotoPointRow;
+
+-- Mempercepat daftar yang diurutkan dari foto terbaru.
+CREATE INDEX IF NOT EXISTS ix_photo_points_captured
+  ON photo_points (captured_at, number);
