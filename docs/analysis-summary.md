@@ -114,7 +114,7 @@ Risiko dan keterbatasan: [risks/risk-register.md](risks/risk-register.md). Belum
 | 9 | Format QR Kimar dan perjanjian Esri? | Pindai QR dari aplikasi referensi, baca perjanjiannya | ADR-013, ADR-014 |
 | 10 | Kalimat asumsi datum di laporan? | Sebut pergeseran nol dan ketelitian 1 m | ADR-007 |
 
-Delapan belas ADR lengkap ada di [decisions/README.md](decisions/README.md). Enam berstatus Pending Validation, sisanya Proposed.
+Delapan belas ADR lengkap ada di [decisions/README.md](decisions/README.md). ADR 002 dan 003 sudah Accepted, enam berstatus Pending Validation, sisanya Proposed.
 
 ## Pemisahan bukti
 
