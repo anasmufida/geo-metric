@@ -2,36 +2,58 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
-import '../../../../core/constants/app_icons.dart';
 import '../../../../core/map/basemap.dart';
 import '../../../../core/map/map_config.dart';
-import '../../../../core/map/network_tiles.dart';
+import '../../../../core/map/map_view.dart';
 import '../../../../core/theme/app_dimens.dart';
 import '../../../../core/theme/app_effects.dart';
-import '../../../../shared/widgets/navigation/floating_nav_bar.dart';
+import '../../../../shared/widgets/sheets/unavailable_sheet.dart';
 import '../widgets/home_action_cards.dart';
 import '../widgets/home_header.dart';
 import '../widgets/home_map_preview.dart';
-import '../widgets/home_unavailable_sheet.dart';
 
 // Halaman pertama setelah splash.
-class HomePage extends StatelessWidget {
-  // Semua data peta bisa diganti saat tes.
+class HomePage extends StatefulWidget {
+  // Semua data peta wajib dikirim oleh kerangka aplikasi.
   const HomePage({
     super.key,
-    this.createTiles = NetworkTiles.create,
-    this.basemaps = BasemapType.offered,
-    this.esriApiKey = MapConfig.esriApiKey,
+    required this.basemap,
+    required this.onChooseBasemap,
+    required this.createTiles,
+    required this.esriApiKey,
+    required this.onGeotag,
+    required this.onParcel,
   });
+
+  // Peta dasar yang sedang dipakai.
+  final BasemapType basemap;
+
+  // Aksi tombol ganti peta dasar.
+  final VoidCallback onChooseBasemap;
 
   // Pembuat pengambil tile.
   final TileProviderFactory createTiles;
 
-  // Peta dasar yang bisa dipilih.
-  final List<BasemapType> basemaps;
-
   // Kunci Esri untuk citra Esri.
   final String esriApiKey;
+
+  // Aksi Foto Geotag.
+  final VoidCallback onGeotag;
+
+  // Aksi Buat Bidang, dengan bagian peta yang sedang dilihat.
+  final ValueChanged<MapView> onParcel;
+
+  // Membuat tempat menyimpan bagian peta yang dilihat.
+  @override
+  State<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
+  // Bagian peta terakhir. Tidak mengubah tampilan, jadi tanpa setState.
+  MapView _view = (
+    center: MapConfig.initialCenter,
+    zoom: MapConfig.initialZoom,
+  );
 
   // Tinggi peta terkecil. Di bawah ini halaman digulir.
   static const _minMapHeight = 280.0;
@@ -39,32 +61,13 @@ class HomePage extends StatelessWidget {
   // Tinggi header.
   static const _headerHeight = 48.0;
 
-  // Tab navigasi, berurutan dari kiri.
-  static const _tabs = [
-    FloatingNavItem(icon: AppIcons.home2Linear, label: 'Beranda'),
-    FloatingNavItem(icon: AppIcons.mapLinear, label: 'Peta'),
-    FloatingNavItem(icon: AppIcons.clipboardListLinear, label: 'Riwayat'),
-  ];
-
   // Menyusun halaman.
   @override
   Widget build(BuildContext context) {
     // Latar gradasi memenuhi seluruh layar.
     return DecoratedBox(
       decoration: const BoxDecoration(gradient: AppGradients.screen),
-      child: Scaffold(
-        backgroundColor: Colors.transparent,
-        // Isi halaman boleh berada di belakang navigasi.
-        extendBody: true,
-        bottomNavigationBar: FloatingNavBar(
-          items: _tabs,
-          // Hanya Beranda yang sudah ada, jadi tab aktif tidak berpindah.
-          selectedIndex: 0,
-          onChanged: (index) =>
-              showUnavailableSheet(context, _tabs[index].label),
-        ),
-        body: LayoutBuilder(builder: _content),
-      ),
+      child: LayoutBuilder(builder: _content),
     );
   }
 
@@ -101,14 +104,16 @@ class HomePage extends StatelessWidget {
           SizedBox(
             height: max(mapHeight, _minMapHeight),
             child: HomeMapPreview(
-              createTiles: createTiles,
-              basemaps: basemaps,
-              esriApiKey: esriApiKey,
+              basemap: widget.basemap,
+              onChooseBasemap: widget.onChooseBasemap,
+              createTiles: widget.createTiles,
+              esriApiKey: widget.esriApiKey,
+              onViewChanged: (view) => _view = view,
             ),
           ),
           HomeActionCards(
-            onGeotag: () => showUnavailableSheet(context, 'Foto Geotag'),
-            onParcel: () => showUnavailableSheet(context, 'Buat Bidang'),
+            onGeotag: widget.onGeotag,
+            onParcel: () => widget.onParcel(_view),
           ),
         ],
       ),

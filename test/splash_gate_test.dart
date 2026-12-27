@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:geo_metric/app/app.dart';
 import 'package:geo_metric/app/startup.dart';
@@ -48,7 +49,10 @@ void main() {
   // Tes alur normal dari splash ke Beranda.
   testWidgets('splash tampil lalu hilang dan Beranda terlihat', (tester) async {
     // Buka aplikasi.
-    await open(tester, const GeoMetricApp(createTiles: FakeTiles.loaded));
+    await open(
+      tester,
+      const ProviderScope(child: GeoMetricApp(createTiles: FakeTiles.loaded)),
+    );
     // Pastikan splash tampil.
     expect(find.byType(SplashView), findsOneWidget);
 
@@ -157,7 +161,10 @@ void main() {
 
   // Tes pengaturan iOS yang berubah saat aplikasi terbuka.
   testWidgets('Reduce Motion iOS langsung diikuti halaman', (tester) async {
-    await open(tester, const GeoMetricApp(createTiles: FakeTiles.loaded));
+    await open(
+      tester,
+      const ProviderScope(child: GeoMetricApp(createTiles: FakeTiles.loaded)),
+    );
     await tester.pumpAndSettle();
     // Membaca pengaturan dari halaman yang sedang tampil.
     bool isReduced() =>

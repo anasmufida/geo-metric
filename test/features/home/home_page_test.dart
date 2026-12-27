@@ -1,16 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:geo_metric/app/app_shell.dart';
 import 'package:geo_metric/core/map/basemap.dart';
 import 'package:geo_metric/core/map/map_config.dart';
 import 'package:geo_metric/core/map/tile_failure.dart';
+import 'package:geo_metric/core/map/widgets/geo_map.dart';
 import 'package:geo_metric/core/theme/app_theme.dart';
-import 'package:geo_metric/features/home/presentation/pages/home_page.dart';
 import 'package:geo_metric/features/home/presentation/widgets/home_action_cards.dart';
-import 'package:geo_metric/features/home/presentation/widgets/home_basemap_sheet.dart';
-import 'package:geo_metric/features/home/presentation/widgets/home_map_preview.dart';
 import 'package:geo_metric/shared/widgets/feedback/status_banner.dart';
 import 'package:geo_metric/shared/widgets/navigation/floating_nav_bar.dart';
+import 'package:geo_metric/shared/widgets/sheets/option_sheet.dart';
 import 'package:latlong2/latlong.dart';
 
 import '../../shared/widgets/widget_tester_helper.dart';
@@ -72,10 +73,12 @@ void main() {
           ),
           child: page!,
         ),
-        home: HomePage(
-          createTiles: createTiles,
-          basemaps: basemaps,
-          esriApiKey: key,
+        home: ProviderScope(
+          child: AppShell(
+            createTiles: createTiles,
+            basemaps: basemaps,
+            esriApiKey: key,
+          ),
         ),
       ),
     );
@@ -147,7 +150,7 @@ void main() {
       });
     }
 
-    for (final label in ['Peta', 'Riwayat', 'Bantuan']) {
+    for (final label in ['Bantuan']) {
       testWidgets('$label memberi tahu belum tersedia', (tester) async {
         await openHome(tester);
         await tester.pumpAndSettle();
@@ -162,15 +165,14 @@ void main() {
       });
     }
 
-    for (final label in ['Foto Geotag', 'Buat Bidang']) {
-      testWidgets('kartu $label memberi tahu belum tersedia', (tester) async {
-        await openHome(tester);
-        await tester.pumpAndSettle();
-        await tester.tap(find.text(label));
-        await tester.pumpAndSettle();
-        expect(find.text('$label belum tersedia'), findsOneWidget);
-      });
-    }
+    testWidgets('kartu Foto Geotag membuka pilihan letak', (tester) async {
+      await openHome(tester);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Foto Geotag'));
+      await tester.pumpAndSettle();
+      expect(find.text('Ambil Foto Geotag'), findsOneWidget);
+      expect(find.text('Posisi Saya (GPS)'), findsOneWidget);
+    });
 
     testWidgets('sheet langsung tampil saat gerakan dikurangi', (tester) async {
       await openHome(tester, reduceMotion: true);
@@ -271,7 +273,7 @@ void main() {
       expect(find.textContaining('ArcGIS'), findsNothing);
       await tester.tap(find.text('Terapkan'));
       await tester.pumpAndSettle();
-      expect(find.byType(HomeBasemapSheet), findsNothing);
+      expect(find.byType(OptionSheet<BasemapType>), findsNothing);
       expect(find.text(osmCredit), findsOneWidget);
       // Peta tidak dimuat ulang dan semua alamat milik OpenStreetMap.
       expect(created, hasLength(1));
@@ -342,7 +344,7 @@ void main() {
       // Tutup tanpa menerapkan.
       await tester.tapAt(const Offset(10, 10));
       await tester.pumpAndSettle();
-      expect(find.byType(HomeBasemapSheet), findsNothing);
+      expect(find.byType(OptionSheet<BasemapType>), findsNothing);
       expect(created, hasLength(1));
       expect(find.text(osmCredit), findsOneWidget);
     });
@@ -381,7 +383,7 @@ void main() {
     ) async {
       result = (_) => TileResult.failed;
       await openHome(tester);
-      await tester.pump(HomeMapPreview.errorGrace);
+      await tester.pump(GeoMap.errorGrace);
       await tester.pumpAndSettle();
       final failed = find.textContaining('Peta gagal dimuat');
       expect(failed, findsOneWidget);
@@ -408,7 +410,7 @@ void main() {
       testWidgets('penyebab ${cause.name} punya pesan sendiri', (tester) async {
         result = (_) => cause;
         await openHome(tester);
-        await tester.pump(HomeMapPreview.errorGrace);
+        await tester.pump(GeoMap.errorGrace);
         await tester.pump();
         expect(find.text('Peta gagal dimuat. $message'), findsOneWidget);
       });
@@ -417,7 +419,7 @@ void main() {
     testWidgets('mencoba lagi bisa gagal dengan penyebab baru', (tester) async {
       result = (_) => TileResult.offline;
       await openHome(tester);
-      await tester.pump(HomeMapPreview.errorGrace);
+      await tester.pump(GeoMap.errorGrace);
       await tester.pump();
       result = (_) => TileResult.server;
       await tester.tap(find.textContaining('Peta gagal dimuat'));
@@ -425,7 +427,7 @@ void main() {
       expect(find.text('Memuat peta'), findsOneWidget);
       // Satu frame lagi agar kabar gagal diterima.
       await tester.pump();
-      await tester.pump(HomeMapPreview.errorGrace);
+      await tester.pump(GeoMap.errorGrace);
       await tester.pump();
       expect(find.textContaining('Server peta bermasalah'), findsOneWidget);
       expect(find.textContaining('Periksa internet'), findsNothing);
@@ -439,7 +441,7 @@ void main() {
       await openHome(tester, basemaps: withEsri, key: 'kunci-tes');
       await tester.pumpAndSettle();
       await choose(tester, esriLabel);
-      await tester.pump(HomeMapPreview.errorGrace);
+      await tester.pump(GeoMap.errorGrace);
       await tester.pump();
       expect(find.textContaining('Kunci Esri salah'), findsOneWidget);
       expect(find.textContaining('kunci-tes'), findsNothing);
@@ -456,7 +458,7 @@ void main() {
       // Panggil kabar gagal milik lapisan yang sudah dibuang.
       old.errorTileCallback!(_FakeTileImage(), TileFailure.server, null);
       await tester.pump();
-      await tester.pump(HomeMapPreview.errorGrace);
+      await tester.pump(GeoMap.errorGrace);
       expect(find.byType(StatusBanner), findsNothing);
     });
 
@@ -468,7 +470,7 @@ void main() {
       expect(find.textContaining('Sebagian peta gagal'), findsOneWidget);
       expect(find.textContaining('Peta gagal dimuat'), findsNothing);
       // Peta tidak berubah menjadi gagal total setelah batas waktu.
-      await tester.pump(HomeMapPreview.loadTimeout);
+      await tester.pump(GeoMap.loadTimeout);
       expect(find.textContaining('Peta gagal dimuat'), findsNothing);
     });
 
@@ -477,7 +479,7 @@ void main() {
     ) async {
       result = (_) => TileResult.pending;
       await openHome(tester);
-      await tester.pump(HomeMapPreview.loadTimeout);
+      await tester.pump(GeoMap.loadTimeout);
       await tester.pump();
       expect(find.text('Memuat peta'), findsNothing);
       expect(find.textContaining('Peta gagal dimuat'), findsOneWidget);
@@ -489,7 +491,7 @@ void main() {
       result = (_) => TileResult.pending;
       await openHome(tester);
       await tester.pumpWidget(const SizedBox());
-      await tester.pump(HomeMapPreview.loadTimeout);
+      await tester.pump(GeoMap.loadTimeout);
       expect(tester.takeException(), isNull);
       expect(created.single.isDisposed, isTrue);
     });
