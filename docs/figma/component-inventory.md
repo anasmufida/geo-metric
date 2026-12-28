@@ -1,6 +1,6 @@
 # Inventaris komponen dan peta widget Flutter
 
-Dokumen ini menghubungkan komponen Figma dengan widget Flutter yang **diusulkan**. Belum ada kode yang dibuat.
+Dokumen ini menghubungkan komponen Figma dengan widget Flutter yang **diusulkan**. Enam belas widget sudah dibuat; nama dan parameternya yang berlaku ada di [Komponen global](../design-system/components.md).
 
 Pada 27 Desember 2026, bagian yang berulang di New Flow diganti menjadi komponen global. Papannya bernama **GeoMetric / Global components** (`74:19992`) di halaman Design System and Draft. Mengubah satu komponen utama akan mengubah semua layar yang memakainya.
 

@@ -1,26 +1,31 @@
 # Struktur proyek Flutter
 
-Usulan. Tidak ada folder yang dipindahkan.
+Susunan tujuan, mengikuti [README.md](README.md). Belum ada folder yang dipindahkan.
 
 ```text
 lib/
 ├── main.dart
-├── app/                 router, shell tab, pemasangan provider
+├── app/                 widget paling atas, pekerjaan saat splash
 ├── core/
 │   ├── geospatial/      Dart murni: koordinat, zona, ukuran, validasi, offset
 │   ├── database/        buka DB, skema, migrasi
-│   ├── platform/        lokasi, orientasi, berkas, galeri
-│   ├── theme/           token warna, spasi, radius, ThemeExtension
+│   ├── platform/        lokasi, orientasi, kamera, berkas, galeri
+│   ├── providers/       provider untuk seluruh aplikasi
+│   ├── router/          rute dan shell tab
+│   ├── constants/       AppIcons
+│   ├── theme/           AppTheme, AppColors, AppTypography, app_dimens.dart, app_effects.dart
 │   └── error/           Failure
 ├── shared/
-│   └── widgets/         sheet, dialog, banner, kartu ukuran
+│   └── widgets/         buttons, inputs, navigation, cards, sheets, feedback, icons
 └── features/
-    ├── home/
+    ├── splash/          presentation
+    ├── home/            presentation
     ├── map/             GeoMap, pin, layer bidang, kontrol
-    ├── geotag/          domain, data, application, presentation
-    ├── parcel/          domain, data, application, presentation
+    ├── geotag/          data, domain, presentation
+    ├── parcel/          data, domain, presentation
     ├── history/         presentation
-    └── report/          application (PDF, KMZ, QR), presentation
+    └── report/          data (PDF, KMZ, QR), domain, presentation
+showcase/                daftar komponen, tidak ikut ke aplikasi
 test/
 integration_test/
 ```
@@ -115,14 +120,15 @@ Struktur yang baik menjawab "di mana?" tanpa perlu dicari. Anda tidak perlu meng
 | `shared/components` | Gabung ke `widgets` | Dua nama untuk satu hal |
 | `history/domain` | Tidak dibuat | Riwayat hanya membaca PhotoPoint dan Parcel |
 
-Tidak semua feature butuh empat lapisan. `home` dan `history` cukup presentation.
+Tidak semua feature butuh tiga lapisan. `home`, `map`, dan `history` cukup presentation.
 
 ## Modul
 
 | Modul | Tanggung jawab | Boleh memakai | API publik |
 |---|---|---|---|
 | core/geospatial | Semua ALG-01 sampai ALG-09 | proj4dart saja | `measure`, `validate`, `locate`, `centerOf`, `offset`, `Tm3Zone` |
-| core/theme | Token dan tema aplikasi | Flutter saja | `GeoTheme`, `GeoColors`, `GeoSpace`, `GeoRadius`, `GeoMotion` |
+| core/theme | Token dan tema aplikasi | Flutter saja | `AppTheme`, `AppColors`, `AppTypography`, isi `app_dimens.dart` (`AppSpacing`, `AppRadius`, `AppSizes`), isi `app_effects.dart` (`AppShadows`, `AppGradients`, `AppMotion`) |
+| core/constants | Daftar lokasi ikon | Tidak ada | `AppIcons` |
 | core/platform | Pembungkus plugin | Plugin | Kontrak dan implementasinya |
 | features/geotag | Titik foto dan sesi kamera | core, shared | `PhotoPoint`, `PhotoPointRepository` |
 | features/parcel | Sketsa dan bidang | core, shared, `PhotoPoint`, map | `Parcel`, `ParcelRepository` |
