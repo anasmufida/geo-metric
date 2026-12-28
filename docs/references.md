@@ -54,6 +54,13 @@ Semua rujukan dibuka pada 27 Desember 2026. Dokumen lain menyebutnya dengan kode
 |---|---|---|---|
 | P-30 | OSM Foundation, [Tile Usage Policy](https://operations.osmfoundation.org/policies/tiles/) | Syarat tile publik OSM | Terbaca |
 | P-31 | OSM Foundation, [Attribution Guidelines](https://osmfoundation.org/wiki/Licence/Attribution_Guidelines) | Atribusi di layar dan cetak | Terbaca |
+| P-60 | Esri, [Security and authentication](https://developers.arcgis.com/documentation/security-and-authentication/) | Kewajiban akun ArcGIS | Terbaca |
+| P-61 | Esri, [Esri Leaflet](https://github.com/Esri/esri-leaflet) | Kewajiban kunci dan atribusi, pola alamat World Imagery | Terbaca |
+| P-62 | Esri, [Web Site and Service Terms of Use](https://www.esri.com/en-us/legal/terms/web-site-service) | Pemakaian nonkomersial dan batasan akses | Terbaca |
+| P-63 | Esri, [ArcGIS Location Platform Agreement](https://www.esri.com/content/dam/esrisites/en-us/media/legal/platform/platform-legal.pdf), revisi 21 November 2025 | Hak pakai, atribusi, cache, hasil statis | Terbaca |
+| P-64 | Esri, [Harga ArcGIS Location Platform](https://location.arcgis.com/pricing/) | Kuota dan biaya tile | Terbaca. Periode kuota tidak tertulis jelas |
+| P-65 | Esri, [Basemap Styles service](https://developers.arcgis.com/documentation/mapping-and-location-services/mapping/basemaps/introduction-basemap-styles-service/) | Layanan peta dasar yang dianjurkan dan hak kunci | Terbaca |
+| P-66 | Esri, [Create an API key](https://developers.arcgis.com/documentation/security-and-authentication/api-key-authentication/tutorials/create-an-api-key/online/) | Langkah membuat kunci | Terbaca |
 | P-32 | Esri, World Imagery. [Data item](https://www.arcgis.com/sharing/rest/content/items/10df2279f9684e4a9f6a7f08febac2a9?f=json) | Lisensi dan teks atribusi | Terbaca. Dokumen perjanjiannya belum |
 | P-33 | Esri, [World Imagery, Data Appliance](https://doc.arcgis.com/en/data-appliance/latest/imagery-elevation/world-imagery.htm) | Resolusi citra | Terbaca. Membahas produk Data Appliance |
 | P-34 | Esri, [Esri and data attribution](https://developers.arcgis.com/documentation/esri-and-data-attribution/) | Teks "Powered by Esri" | Sebagian, cuplikan pencarian. Halaman kosong saat dibuka |

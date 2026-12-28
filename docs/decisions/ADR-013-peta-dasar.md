@@ -1,6 +1,6 @@
 # ADR-013: Esri World Imagery dan OpenStreetMap
 
-**Status:** Pending Validation. Bahan diskusi, belum disetujui dan belum diterapkan.
+**Status:** Pending Validation. OpenStreetMap sudah diterapkan di Beranda atas persetujuan Phase 02. Citra Esri **Deferred** sejak 29 Desember 2026: kodenya disimpan, tetapi disembunyikan dan tidak diminta. Rinciannya di [home-and-basemap.md](../home-and-basemap.md).
 
 ## Permasalahan
 
@@ -48,10 +48,10 @@ Akses dapat dicabut. OSM mewajibkan User-Agent unik dan atribusi terlihat, serta
 
 ## Hal yang perlu divalidasi
 
-- Isi Esri Master License Agreement untuk aplikasi mahasiswa
-- Izin mencetak citra Esri di PDF
-- Tempat atribusi pada peta. OpenStreetMap hanya tampil di 02.04, Esri belum tampil sama sekali
+- Akun dan kunci ArcGIS, lalu uji tile asli. Alamat berkunci dipilih karena alamat tanpa kunci tidak punya izin resmi yang jelas [P-60], [P-61], [P-63]
+- Ketentuan bagi pengguna aplikasi, bila dibagikan. Cetak citra di PDF diperbolehkan sebagai hasil statis [P-63]
+- Tempat atribusi di Figma. Di kode, kredit sudah selalu tampil di kiri bawah peta
 
 ## Referensi
 
-[P-30], [P-31], [P-32], [P-34]. Rincian di [references.md](../references.md).
+[P-30], [P-31], [P-32], [P-34], [P-60], [P-61], [P-63]. Rincian di [references.md](../references.md).

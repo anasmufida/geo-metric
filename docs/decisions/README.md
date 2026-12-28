@@ -43,6 +43,6 @@ ADR (Architecture Decision Record) mencatat **satu** keputusan: masalahnya, pili
 | 007 | EPSG:15912 memakai pergeseran nol dengan ketelitian 1 m. Validasi tersisa: persetujuan kalimat asumsi |
 | 009 | Sumber ray casting menegaskan titik di batas tidak pasti hasilnya |
 | 012 | Galat azimut ponsel 1°–90°, sehingga batas 8,5° mungkin terlalu longgar |
-| 013 | Ketentuan OSM sudah jelas, perjanjian Esri belum |
+| 013 | OSM diterapkan. Esri Deferred, menunggu akun dan kunci |
 | 014 | Kapasitas QR membatasi WKT. Format Kimar tetap tidak ditemukan |
 | 017 | Kode lama hanya bahan belajar |

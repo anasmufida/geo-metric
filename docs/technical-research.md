@@ -11,7 +11,7 @@ Dua belas pertanyaan yang sebelumnya bertanda belum terverifikasi. Kode [P-xx] m
 | 3 | Bagaimana hubungan datum DGN95, WGS84, SRGI2013? | Transformasi nol, ketelitian 1 m. SRGI2013 menggantikan DGN95 | Terverifikasi untuk ketelitian ponsel |
 | 4 | Bagaimana zona ditentukan? | Dari meridian tengah UTM ± 1,5° | Terverifikasi |
 | 5 | Bolehkah memakai tile OSM? | Boleh dengan syarat, tidak untuk luring | Terverifikasi |
-| 6 | Bolehkah memakai World Imagery? | Tunduk pada perjanjian Esri | **Pending Validation** |
+| 6 | Bolehkah memakai World Imagery? | Lewat akun dan kunci ArcGIS Location Platform [P-63] | **Deferred**. Tile asli belum diuji |
 | 7 | Bagaimana format KML dan KMZ? | ZIP berisi satu KML utama | Terverifikasi dari Google. Naskah OGC belum |
 | 8 | Format QR apa yang dibaca Kimar PDF Maps? | Tidak ada dokumentasi ditemukan | **Pending Validation** |
 | 9 | Seberapa akurat GPS ponsel? | Sekitar 5 m, tergantung lingkungan | Terverifikasi secara umum, belum di HP uji |
@@ -80,7 +80,9 @@ Untuk gambar statis dan cetak [P-31], kredit diletakkan di samping peta dan alam
 
 Yang terbaca [P-32]: lisensinya Esri Master License Agreement, teks atribusinya "Esri, Vantor, Earthstar Geographics, and the GIS User Community", dan layer ini tidak ditujukan untuk ekspor tile luring. Cuplikan dokumentasi [P-34] menyebut kewajiban "Powered by Esri".
 
-Yang belum terjawab: apakah aplikasi mahasiswa tanpa API key diizinkan, dan apakah citranya boleh dicetak di PDF. Kedua jawabannya ada di dokumen perjanjian yang belum dibaca. **Pending Validation.**
+Pemakaian tanpa akun: dokumentasi Esri mewajibkan akun ArcGIS untuk layanannya [P-60], dan kunci atau identitas ArcGIS untuk memakai kontennya di Leaflet [P-61]. Ketentuan situsnya membolehkan pemakaian nonkomersial, tetapi melarang akses di luar browser atau produk Esri [P-62]. Tidak ada izin tanpa akun yang ditemukan, jadi integrasinya **Deferred** dan disembunyikan dari pengguna. Keadaannya di kode dijelaskan di [home-and-basemap.md](home-and-basemap.md).
+
+Perjanjian ArcGIS Location Platform sudah dibaca [P-63]: hasil statis seperti PDF diperbolehkan, cache mengikuti header server, dan kredit wajib. Halaman harga mencantumkan alamat tile World Imagery yang dipakai aplikasi [P-64]. Yang belum: tile asli dengan kunci sendiri.
 
 ## 7. KML dan KMZ
 
@@ -142,7 +144,7 @@ Rumusnya trigonometri segitiga siku-siku. Tidak ditemukan standar resmi untuk pe
 
 ## Pertanyaan yang tersisa
 
-1. Isi perjanjian Esri untuk aplikasi mahasiswa dan untuk cetakan.
+1. Tile Esri asli dengan kunci sendiri. Perjanjiannya sudah dibaca, dan hasil statis seperti PDF diperbolehkan [P-63].
 2. Format QR Kimar PDF Maps.
 3. Akurasi GPS, pitch, dan azimut pada HP uji.
 4. Apakah perubahan PMNA 3/1997 menyentuh Pasal 3.

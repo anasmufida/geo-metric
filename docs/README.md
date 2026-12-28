@@ -65,6 +65,7 @@ lib/
 ├── app/                      widget paling atas dan pekerjaan saat splash
 ├── core/
 │   ├── constants/            app_icons.dart, lokasi berkas ikon
+│   ├── map/                  daftar peta dasar dan pengaturan peta
 │   ├── geospatial/           zona TM-3, luas, keliling, validasi, offset
 │   ├── database/             buka SQLite, skema, migrasi
 │   ├── platform/             kontrak dan isi: GPS, arah HP, kamera, berkas
@@ -198,13 +199,17 @@ Nama berkas memakai `snake_case` dari nama kelasnya.
 | Bagian | Status |
 |---|---|
 | `app/`, `core/theme/` | Ada |
-| `features/splash/`, `features/home/` | Ada, berkasnya belum dipindah ke `presentation/` |
+| `core/map/` | Ada: peta dasar, titik awal, pengambil tile |
+| `features/home/` | Ada di `presentation/`: Beranda dengan peta OpenStreetMap |
+| `features/splash/` | Ada, berkasnya belum dipindah ke `presentation/` |
+| `flutter_map`, `latlong2` | Dipasang |
 | Riverpod dan GoRouter | Belum dipasang |
 | `core/geospatial/`, `core/database/`, `core/platform/` | Belum ada |
 | `geotag`, `parcel`, `map`, `history`, `report` | Belum ada |
 
 ## Dokumen terkait
 
+- [Beranda dan peta dasar](home-and-basemap.md)
 - [Design system](design-system/README.md)
 - [Ikon](design-system/icons.md)
 - [Komponen global](design-system/components.md)

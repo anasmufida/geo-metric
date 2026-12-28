@@ -104,6 +104,7 @@ fvm flutter test
 | `test/core/` | Tema dan daftar ikon |
 | `test/shared/widgets/` | Ukuran, callback, keadaan, gerakan, dan semantik setiap komponen |
 | `test/showcase/` | Semua halaman di 5 ukuran layar dan 3 ukuran huruf, area sentuh, label, kontras, keyboard, sheet |
+| `test/core/map/`, `test/features/home/` | Peta dasar dan halaman Beranda, dengan tile tiruan |
 | `test/architecture/` | Arah import dan isolasi showcase |
 | `test/splash_gate_test.dart` | Splash ke Beranda dan perubahan Reduce Motion |
 
@@ -115,7 +116,7 @@ fvm flutter test
 | Mengetik dan pesan kesalahan | Belum | Berhasil |
 | Kurangi gerakan saat aplikasi terbuka | Loading berhenti lalu berputar lagi | Hanya tes otomatis |
 | Huruf 2x dari sistem | Halaman awal dan Status | Hanya tes otomatis |
-| Aplikasi normal, Splash ke Beranda | Belum diulang di 01.9 | Berhasil |
+| Aplikasi normal, Splash ke Beranda | Berhasil, diuji di Phase 02 | Berhasil |
 | Pembaca layar | TalkBack: urutan lima item pertama di halaman awal benar | VoiceOver tidak ada di simulator. Hanya pohon aksesibilitas yang dibaca |
 
 **Belum diuji:** perangkat fisik, VoiceOver, TalkBack di dalam input dan sheet, keyboard fisik, performa, dan perbandingan ulang seluruh komponen dengan Figma.

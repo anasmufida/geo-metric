@@ -22,7 +22,7 @@ Klasifikasi menjelaskan **tanggung jawab**. Level ditentukan dari komponen lain 
 | 2. UI primitive | Satu kemampuan dasar, tidak memakai widget lain di `shared` | `AppIcon`, `PressScale` |
 | 3. Reusable component | Dibangun dari level 1 dan 2 saja | `AppButton`, `AppIconButton`, `AppChip`, `AppCard`, `AppTextField`, `AppCheckRow`, `AppTabBar`, `FloatingNavBar` |
 | 4. Composite component | Memakai komponen level 3 atau 4 | `AppTopBar`, `AppListTile`, `StatusBanner`, `StateMessage`, `AppBottomSheet`, `ConfirmSheet`, `EmptyState`, `ErrorState`, `LoadingState` |
-| 5. Feature component | Memahami konteks satu fitur | Belum ada. Contoh nanti: `PhotoPointTile`, `MiniMapCard` |
+| 5. Feature component | Memahami konteks satu fitur | `HomeHeader`, `HomeMapPreview`, `HomeBasemapSheet`, `HomeActionCards`. Contoh nanti: `PhotoPointTile` |
 
 - `app_dimens.dart` berisi `AppSpacing`, `AppRadius`, dan `AppSizes`. `app_effects.dart` berisi `AppShadows`, `AppGradients`, dan `AppMotion`.
 - `StateMessage` berada di level 4 karena memakai `AppCard` dan `AppButton`. `StateMessage` dan `PressScale` bersifat **internal**: hanya dipakai widget di `shared`.
@@ -60,6 +60,7 @@ flowchart TD
 | Dari ↓ ke → | `core/theme`, `core/constants` | `shared` | `features` | Database, GPS, kamera, sensor, Riverpod |
 |---|:---:|:---:|:---:|:---:|
 | `core/theme`, `core/constants` | Ya | Tidak | Tidak | Tidak |
+| `core/map` | Ya | Tidak | Tidak | Hanya `flutter_map` dan `latlong2` |
 | `shared/widgets` | Ya | Ya, tanpa melingkar | Tidak | Tidak |
 | `features/*/presentation` | Ya | Ya, kecuali yang internal | Lihat [hubungan antar fitur](../README.md#hubungan-antar-fitur) | Hanya lewat provider |
 
@@ -310,7 +311,7 @@ Hal di atas diperiksa lewat checklist berikut.
 | Uji VoiceOver, TalkBack di input dan sheet, keyboard fisik, dan perangkat fisik | Perangkat tersedia |
 | Pengukuran performa komponen, SVG, dan sheet | Bersama T12 |
 | T10. `splash` mengimpor `app/startup.dart`, sedangkan `app` mengimpor `splash`. Filenya tidak melingkar | Router dibuat |
-| T12. Kinerja buram sheet | Peta interaktif tersedia |
+| T12. Kinerja buram sheet | Peta sudah ada dan tampilannya benar. Kelancaran perlu diukur dengan build profile di perangkat fisik |
 
 T4 dan T6 selesai di Phase 01.9. Label `AppTextField` pindah ke atas kolom jika ruangnya tidak cukup, dan `ReducedMotionScope` mengikuti perubahan Reduce Motion iOS selama aplikasi terbuka.
 
