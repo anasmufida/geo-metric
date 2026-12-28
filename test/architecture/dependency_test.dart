@@ -11,11 +11,57 @@ const _iconWidget = 'lib/shared/widgets/icons/app_icon.dart';
 // Satu-satunya berkas yang boleh menulis lokasi ikon.
 const _iconRegistry = 'lib/core/constants/app_icons.dart';
 
+// Satu-satunya berkas yang boleh memakai plugin lokasi.
+const _locationAdapter =
+    'lib/core/platform/location/geolocator_location_source.dart';
+
+// Satu-satunya berkas yang boleh memakai plugin kamera.
+const _cameraAdapter = 'lib/core/platform/camera/flutter_camera_source.dart';
+
+// Satu-satunya berkas yang boleh memakai paket pengolah gambar.
+const _imageAdapter = 'lib/core/platform/photo_image/canvas_photo_stamper.dart';
+
+// Folder penyimpanan berkas foto.
+const _photoStorage = 'lib/core/platform/photo_storage/';
+
+// Pemakai berkas foto: dirinya sendiri, penyedianya, dan lapisan data fitur.
+final _photoStorageUsers = RegExp(
+  r'^lib/(core/platform/photo_storage/|core/providers/|features/[^/]+/data/)',
+);
+
+// Satu-satunya folder yang boleh memakai plugin database dan berisi SQL.
+const _database = 'lib/core/database/';
+
+// Plugin yang hanya boleh dipakai folder database.
+final _databasePackages = RegExp(r'^package:(drift|sqlite3|path_provider)/');
+
+// Pemakai database: dirinya sendiri, penyedianya, dan lapisan data fitur.
+final _databaseUsers = RegExp(
+  r'^lib/(core/database/|core/providers/|features/[^/]+/data/)',
+);
+
+// Paket galeri yang tidak dipakai aplikasi.
+final _galleryPackages = RegExp(r'^package:(image_picker|gal|photo_manager)');
+
+// Folder rumus yang hanya boleh berisi Dart murni.
+const _geospatial = 'lib/core/geospatial/';
+
+// Fitur lain yang boleh dipakai sebuah fitur. Tidak tercatat berarti dilarang.
+const _featureImports = {
+  'home': {'geotag', 'parcel'},
+  'parcel': {'geotag'},
+  'history': {'geotag', 'parcel'},
+  'report': {'geotag', 'parcel'},
+};
+
 // Widget pendukung yang tidak boleh dipakai langsung oleh fitur.
 const _internalWidgets = {
   'lib/shared/widgets/buttons/press_scale.dart',
   'lib/shared/widgets/feedback/state_message.dart',
 };
+
+// Isi domain setiap fitur, tidak boleh mengenal tampilan atau plugin.
+final _domain = RegExp(r'^lib/features/[^/]+/domain/');
 
 // Library Dart yang tidak menyentuh perangkat atau berkas.
 const _pureDart = {'dart:async', 'dart:collection', 'dart:math', 'dart:ui'};
@@ -104,6 +150,19 @@ List<String> findViolations(Map<String, String> sources) {
           !target.startsWith('lib/core/')) {
         violations.add('core: $path -> $target');
       }
+      // Rumus hanya boleh memakai matematika Dart dan sesamanya.
+      if (path.startsWith(_geospatial) &&
+          target != 'dart:math' &&
+          !target.startsWith(_geospatial)) {
+        violations.add('rumus: $path -> $target');
+      }
+      // Domain hanya boleh memakai rumus, Dart murni, dan domain lain.
+      if (_domain.hasMatch(path) &&
+          !(_pureDart.contains(target) && target != 'dart:ui') &&
+          !target.startsWith(_geospatial) &&
+          !_domain.hasMatch(target)) {
+        violations.add('domain: $path -> $target');
+      }
       // Widget bersama hanya boleh memakai token dan sesamanya.
       if (isShared &&
           !_isFoundation(target) &&
@@ -115,6 +174,47 @@ List<String> findViolations(Map<String, String> sources) {
       if (target.startsWith('package:flutter_svg/') &&
           (path != _iconWidget || keyword == 'export')) {
         violations.add('svg: $path -> $target');
+      }
+      // Tipe milik plugin lokasi tidak boleh keluar dari adaptornya.
+      if (target.startsWith('package:geolocator') &&
+          (path != _locationAdapter || keyword == 'export')) {
+        violations.add('lokasi: $path -> $target');
+      }
+      // Tipe milik plugin kamera tidak boleh keluar dari adaptornya.
+      if (target.startsWith('package:camera') &&
+          (path != _cameraAdapter || keyword == 'export')) {
+        violations.add('kamera: $path -> $target');
+      }
+      // Pengolah gambar hanya dikenal pencetak foto.
+      if (target.startsWith('package:image/') &&
+          (path != _imageAdapter || keyword == 'export')) {
+        violations.add('gambar: $path -> $target');
+      }
+      // Halaman tidak boleh menulis atau menghapus berkas foto.
+      if (target.startsWith(_photoStorage) &&
+          !_photoStorageUsers.hasMatch(path)) {
+        violations.add('berkas: $path -> $target');
+      }
+      // Foto tidak boleh diambil dari galeri atau diterbitkan ke galeri.
+      if (_galleryPackages.hasMatch(target)) {
+        violations.add('galeri: $path -> $target');
+      }
+      // Plugin database hanya dikenal folder database.
+      if (_databasePackages.hasMatch(target) && !path.startsWith(_database)) {
+        violations.add('database: $path -> $target');
+      }
+      // Halaman dan widget tidak boleh menjalankan SQL atau memakai DAO.
+      if (target.startsWith(_database) && !_databaseUsers.hasMatch(path)) {
+        violations.add('database: $path -> $target');
+      }
+      // Fitur tidak boleh memakai fitur lain di luar daftar.
+      final from = _featureOf(path);
+      final to = _featureOf(target);
+      if (from != null &&
+          to != null &&
+          from != to &&
+          !(_featureImports[from]?.contains(to) ?? false)) {
+        violations.add('fitur: $path -> $target');
       }
       // Fitur tidak boleh memakai widget pendukung, termasuk lewat export.
       if (isScreen) {
@@ -135,6 +235,10 @@ List<String> findViolations(Map<String, String> sources) {
   }
   return violations..addAll(_findCycles(graph));
 }
+
+// Membaca nama fitur dari lokasi berkas. Null jika bukan milik fitur.
+String? _featureOf(String path) =>
+    RegExp(r'^lib/features/([^/]+)/').firstMatch(path)?[1];
 
 // Memeriksa apakah tujuan termasuk Flutter, Dart murni, atau token.
 bool _isFoundation(String target) =>
@@ -192,6 +296,10 @@ void main() {
     // Pastikan berkasnya benar-benar terbaca.
     expect(sources.keys, containsAll([_iconWidget, _iconRegistry]));
     expect(sources.keys, containsAll(_internalWidgets));
+    expect(
+      sources.keys.where((path) => path.startsWith(_geospatial)),
+      isNotEmpty,
+    );
     // Pastikan import relatif berhasil dikenali.
     expect(directivesOf(_iconWidget, sources[_iconWidget]!), hasLength(2));
     expect(
@@ -293,6 +401,115 @@ void main() {
         {_iconWidget: "export 'package:flutter_svg/flutter_svg.dart';"},
         'svg: $_iconWidget -> package:flutter_svg/flutter_svg.dart',
       ),
+      'fitur memakai plugin lokasi': (
+        {
+          'lib/features/map/a.dart':
+              "import 'package:geolocator/geolocator.dart';",
+        },
+        'lokasi: lib/features/map/a.dart -> '
+            'package:geolocator/geolocator.dart',
+      ),
+      'adaptor meneruskan plugin lokasi': (
+        {_locationAdapter: "export 'package:geolocator/geolocator.dart';"},
+        'lokasi: $_locationAdapter -> package:geolocator/geolocator.dart',
+      ),
+      'fitur memakai plugin kamera': (
+        {'lib/features/geotag/a.dart': "import 'package:camera/camera.dart';"},
+        'kamera: lib/features/geotag/a.dart -> package:camera/camera.dart',
+      ),
+      'adaptor meneruskan plugin kamera': (
+        {_cameraAdapter: "export 'package:camera/camera.dart';"},
+        'kamera: $_cameraAdapter -> package:camera/camera.dart',
+      ),
+      'fitur mengolah gambar sendiri': (
+        {'lib/features/geotag/a.dart': "import 'package:image/image.dart';"},
+        'gambar: lib/features/geotag/a.dart -> package:image/image.dart',
+      ),
+      'halaman memakai penyimpanan berkas': (
+        {
+          'lib/features/geotag/presentation/a.dart':
+              "import '../../../core/platform/photo_storage/photo_storage.dart';",
+        },
+        'berkas: lib/features/geotag/presentation/a.dart -> '
+            'lib/core/platform/photo_storage/photo_storage.dart',
+      ),
+      'fitur mengambil foto dari galeri': (
+        {
+          'lib/features/geotag/a.dart':
+              "import 'package:image_picker/image_picker.dart';",
+        },
+        'galeri: lib/features/geotag/a.dart -> '
+            'package:image_picker/image_picker.dart',
+      ),
+      'Beranda memakai fitur Peta': (
+        {'lib/features/home/a.dart': "import '../map/b.dart';"},
+        'fitur: lib/features/home/a.dart -> lib/features/map/b.dart',
+      ),
+      'geotag memakai bidang': (
+        {'lib/features/geotag/a.dart': "import '../parcel/b.dart';"},
+        'fitur: lib/features/geotag/a.dart -> lib/features/parcel/b.dart',
+      ),
+      'rumus memakai Flutter': (
+        {
+          'lib/core/geospatial/a.dart':
+              "import 'package:flutter/foundation.dart';",
+        },
+        'rumus: lib/core/geospatial/a.dart -> package:flutter/foundation.dart',
+      ),
+      'rumus memakai Riverpod': (
+        {
+          'lib/core/geospatial/a.dart':
+              "import 'package:flutter_riverpod/flutter_riverpod.dart';",
+        },
+        'rumus: lib/core/geospatial/a.dart -> package:flutter_riverpod/flutter_riverpod.dart',
+      ),
+      'rumus memakai koordinat milik peta': (
+        {
+          'lib/core/geospatial/a.dart':
+              "import 'package:latlong2/latlong.dart';",
+        },
+        'rumus: lib/core/geospatial/a.dart -> package:latlong2/latlong.dart',
+      ),
+      'rumus memakai berkas perangkat': (
+        {'lib/core/geospatial/a.dart': "import 'dart:io';"},
+        'rumus: lib/core/geospatial/a.dart -> dart:io',
+      ),
+      'rumus memakai lapisan lokasi': (
+        {'lib/core/geospatial/a.dart': "import '../platform/b.dart';"},
+        'rumus: lib/core/geospatial/a.dart -> lib/core/platform/b.dart',
+      ),
+      'domain memakai Flutter': (
+        {
+          'lib/features/parcel/domain/a.dart':
+              "import 'package:flutter/widgets.dart';",
+        },
+        'domain: lib/features/parcel/domain/a.dart -> '
+            'package:flutter/widgets.dart',
+      ),
+      'domain memakai tampilan': (
+        {
+          'lib/features/parcel/domain/a.dart':
+              "import '../presentation/b.dart';",
+        },
+        'domain: lib/features/parcel/domain/a.dart -> '
+            'lib/features/parcel/presentation/b.dart',
+      ),
+      'halaman memakai DAO': (
+        {
+          'lib/features/parcel/presentation/a.dart':
+              "import '../../../core/database/daos/parcel_dao.dart';",
+        },
+        'database: lib/features/parcel/presentation/a.dart -> '
+            'lib/core/database/daos/parcel_dao.dart',
+      ),
+      'lapisan data memakai Drift langsung': (
+        {
+          'lib/features/parcel/data/a.dart':
+              "import 'package:drift/drift.dart';",
+        },
+        'database: lib/features/parcel/data/a.dart -> '
+            'package:drift/drift.dart',
+      ),
       'fitur menulis lokasi ikon': (
         {
           'lib/features/home/a.dart':
@@ -321,6 +538,16 @@ void main() {
     for (final MapEntry(key: name, value: (files, expected)) in cases.entries) {
       test(name, () => expect(check(files), [expected]));
     }
+
+    // Tes satu import yang melanggar dua aturan sekaligus.
+    test('domain memakai baris tabel', () {
+      const path = 'lib/features/parcel/domain/a.dart';
+      const target = 'lib/core/database/app_database.dart';
+      expect(
+        check({path: "import '../../../core/database/app_database.dart';"}),
+        ['domain: $path -> $target', 'database: $path -> $target'],
+      );
+    });
 
     // Tes import melingkar.
     test('berkas saling mengimpor', () {
