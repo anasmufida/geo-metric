@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../core/theme/app_theme.dart';
 import '../features/home/home_page.dart';
 import '../features/splash/splash_gate.dart';
+import 'reduced_motion_scope.dart';
 import 'startup.dart';
 
 // Widget paling atas, tidak menyimpan data yang berubah.
@@ -21,6 +22,8 @@ class GeoMetricApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       // Tema untuk semua halaman.
       theme: AppTheme.light,
+      // Ikuti pengaturan Reduce Motion iOS di semua halaman.
+      builder: (context, page) => ReducedMotionScope(child: page!),
       // Halaman pertama dibungkus splash.
       home: SplashGate(
         // Pekerjaan yang harus selesai dulu.
