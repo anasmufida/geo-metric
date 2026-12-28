@@ -21,7 +21,9 @@ Semua rujukan dibuka pada 27 Desember 2026. Dokumen lain menyebutnya dengan kode
 | P-05 | EPSG:9470, SRGI2013. [epsg.io](https://epsg.io/9470) | SRGI2013 menggantikan DGN95 | Terbaca |
 | P-06 | Peraturan BIG No. 13 Tahun 2021 tentang Sistem Referensi Geospasial Indonesia, Pasal 1 dan 2. [PDF](https://peraturan.bpk.go.id/Download/211445/Peraturan%20BIG%20Nomor%2013%20Tahun%202021.pdf) | Definisi dan kewajiban SRGI2013 | Terbaca. Status perubahan setelah 2021 belum diperiksa |
 | P-07 | PROJ, Transverse Mercator. [Dokumentasi](https://proj.org/en/stable/operations/projections/tmerc.html) | Algoritma proyeksi dan ketelitiannya | Terbaca |
-| P-08 | Karney, C. F. F. (2011). Transverse Mercator with an accuracy of a few nanometers. *Journal of Geodesy* 85(8), 475–485. [arXiv:1002.1417](https://arxiv.org/abs/1002.1417) | Ketelitian deret Krüger | Sebagian, abstrak |
+| P-08 | Karney, C. F. F. (2011). Transverse Mercator with an accuracy of a few nanometers. *Journal of Geodesy* 85(8), 475–485. [arXiv:1002.1417](https://arxiv.org/abs/1002.1417) | Ketelitian deret Krüger | Sebagian, abstrak. Koefisien di kode diperiksa lewat hasilnya terhadap PROJ, bukan dengan membaca ulang makalah |
+| P-68 | IOGP, EPSG Geodetic Parameter Dataset v12.029, 2 Oktober 2025. Dibaca dari basis data yang dibawa PROJ 9.8.1 pada 29 Desember 2026. [epsg.org](https://epsg.org) | Ke-16 zona TM-3, wilayah pakai, ketelitian transformasi datum | Terbaca lewat pyproj 3.8.0. Halaman epsg.org menolak akses otomatis |
+| P-69 | Peraturan Menteri ATR/Kepala BPN No. 16 Tahun 2021, perubahan ketiga PMNA/KBPN 3/1997. [JDIH](https://jdih.atrbpn.go.id/peraturan/detail/1022/peraturan-menteri-agraria-dan-tata-ruang-kepala-badan-pertanahan-nasional-nomor-16-tahun-2021-tentang-perubahan-ketiga-atas-peraturan-menteri-negara-agraria-kepala) | Pasal 3 tentang TM-3 tidak termasuk yang diubah | Terbaca 29 Desember 2026, teks PDF resmi. Perubahan pertama dan kedua belum diperiksa |
 | P-09 | Snyder, J. P. (1987). *Map Projections: A Working Manual*. USGS Professional Paper 1395. doi:10.3133/pp1395 | Buku dasar proyeksi | Pending Validation, situs USGS menolak akses otomatis |
 
 ## GPS dan sensor
@@ -61,6 +63,7 @@ Semua rujukan dibuka pada 27 Desember 2026. Dokumen lain menyebutnya dengan kode
 | P-64 | Esri, [Harga ArcGIS Location Platform](https://location.arcgis.com/pricing/) | Kuota dan biaya tile | Terbaca. Periode kuota tidak tertulis jelas |
 | P-65 | Esri, [Basemap Styles service](https://developers.arcgis.com/documentation/mapping-and-location-services/mapping/basemaps/introduction-basemap-styles-service/) | Layanan peta dasar yang dianjurkan dan hak kunci | Terbaca |
 | P-66 | Esri, [Create an API key](https://developers.arcgis.com/documentation/security-and-authentication/api-key-authentication/tutorials/create-an-api-key/online/) | Langkah membuat kunci | Terbaca |
+| P-67 | Baseflow, [geolocator](https://pub.dev/packages/geolocator) 14.2.0 dan `geolocator_android` 5.3.1 | Izin, layanan lokasi, `forceLocationManager`, `hasAccuracy` | Terbaca, termasuk kode sumbernya |
 | P-32 | Esri, World Imagery. [Data item](https://www.arcgis.com/sharing/rest/content/items/10df2279f9684e4a9f6a7f08febac2a9?f=json) | Lisensi dan teks atribusi | Terbaca. Dokumen perjanjiannya belum |
 | P-33 | Esri, [World Imagery, Data Appliance](https://doc.arcgis.com/en/data-appliance/latest/imagery-elevation/world-imagery.htm) | Resolusi citra | Terbaca. Membahas produk Data Appliance |
 | P-34 | Esri, [Esri and data attribution](https://developers.arcgis.com/documentation/esri-and-data-attribution/) | Teks "Powered by Esri" | Sebagian, cuplikan pencarian. Halaman kosong saat dibuka |
@@ -81,6 +84,7 @@ Semua rujukan dibuka pada 27 Desember 2026. Dokumen lain menyebutnya dengan kode
 | P-51 | Fowler, M. (ed.), [Repository](https://martinfowler.com/eaaCatalog/repository.html), oleh Hieatt dan Mee. *Patterns of Enterprise Application Architecture* | Definisi repository | Terbaca, halaman katalog |
 | P-52 | SQLite, [Foreign Key Support](https://www.sqlite.org/foreignkeys.html) | `PRAGMA foreign_keys`, SET NULL | Terbaca |
 | P-53 | SQLite, [Atomic Commit](https://www.sqlite.org/atomiccommit.html) | Makna transaksi | Terbaca |
+| P-68 | Drift, [dokumentasi](https://drift.simonbinder.eu/) | Berkas `.drift`, transaksi, query reaktif, tes, migrasi | Sebagian, halaman yang dipakai saja |
 | P-54 | Android Developers, [Shared media](https://developer.android.com/training/data-storage/shared/media) | Galeri, penghapusan, EXIF lokasi | Terbaca |
 | P-55 | Google, [Ukuran target sentuh](https://support.google.com/accessibility/android/answer/7101858) | Minimal 48 dp | Terbaca |
 | P-56 | [pub.dev](https://pub.dev) | Versi, lisensi, syarat SDK paket | Terbaca saat analisis pertama |

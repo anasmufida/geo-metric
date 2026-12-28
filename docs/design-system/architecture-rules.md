@@ -20,9 +20,9 @@ Klasifikasi menjelaskan **tanggung jawab**. Level ditentukan dari komponen lain 
 |---|---|---|
 | 1. Design foundation | Nilai desain dan daftar ikon | `AppColors`, `AppTypography`, `AppTheme`, `AppIcons`, isi `app_dimens.dart` dan `app_effects.dart` |
 | 2. UI primitive | Satu kemampuan dasar, tidak memakai widget lain di `shared` | `AppIcon`, `PressScale` |
-| 3. Reusable component | Dibangun dari level 1 dan 2 saja | `AppButton`, `AppIconButton`, `AppChip`, `AppCard`, `AppTextField`, `AppCheckRow`, `AppTabBar`, `FloatingNavBar` |
-| 4. Composite component | Memakai komponen level 3 atau 4 | `AppTopBar`, `AppListTile`, `StatusBanner`, `StateMessage`, `AppBottomSheet`, `ConfirmSheet`, `EmptyState`, `ErrorState`, `LoadingState` |
-| 5. Feature component | Memahami konteks satu fitur | `HomeHeader`, `HomeMapPreview`, `HomeBasemapSheet`, `HomeActionCards`. Contoh nanti: `PhotoPointTile` |
+| 3. Reusable component | Dibangun dari level 1 dan 2 saja | `AppButton`, `AppIconButton`, `AppChip`, `AppCard`, `AppTextField`, `AppCheckRow`, `AppTabBar`, `FloatingNavBar`, `MapLabel`, `MapScaleLabel` |
+| 4. Composite component | Memakai komponen level 3 atau 4 | `AppTopBar`, `AppListTile`, `StatusBanner`, `StateMessage`, `AppBottomSheet`, `ConfirmSheet`, `EmptyState`, `ErrorState`, `LoadingState`, `OptionSheet`, `MapFooter` |
+| 5. Feature component | Memahami konteks satu fitur | `HomeHeader`, `HomeMapPreview`, `HomeActionCards`, `MapPanel`, `PositionPanel`. Contoh nanti: `PhotoPointTile` |
 
 - `app_dimens.dart` berisi `AppSpacing`, `AppRadius`, dan `AppSizes`. `app_effects.dart` berisi `AppShadows`, `AppGradients`, dan `AppMotion`.
 - `StateMessage` berada di level 4 karena memakai `AppCard` dan `AppButton`. `StateMessage` dan `PressScale` bersifat **internal**: hanya dipakai widget di `shared`.
@@ -61,8 +61,12 @@ flowchart TD
 |---|:---:|:---:|:---:|:---:|
 | `core/theme`, `core/constants` | Ya | Tidak | Tidak | Tidak |
 | `core/map` | Ya | Tidak | Tidak | Hanya `flutter_map` dan `latlong2` |
+| `core/geospatial` | Tidak | Tidak | Tidak | Tidak. Hanya `dart:math` |
+| `core/database` | Tidak | Tidak | Tidak | Hanya `drift`, `sqlite3`, dan `path_provider` |
+| `core/platform`, `core/providers` | Ya | Tidak | Tidak | Ya. `geolocator` hanya di adaptornya |
 | `shared/widgets` | Ya | Ya, tanpa melingkar | Tidak | Tidak |
 | `features/*/presentation` | Ya | Ya, kecuali yang internal | Lihat [hubungan antar fitur](../README.md#hubungan-antar-fitur) | Hanya lewat provider |
+| `features/*/data` | Tidak | Tidak | Domain fiturnya | Hanya lewat `core/database` |
 
 - `flutter_svg` hanya diimpor oleh `AppIcon`.
 - Impor file yang dipakai saja. Jangan membuat satu file yang meneruskan semua widget.
@@ -279,6 +283,11 @@ Kirim `context` dari `builder` sheet, bukan `context` halaman. Jangan membuat Na
 5. File saling mengimpor secara melingkar.
 6. `features` atau `app` memakai `PressScale` atau `StateMessage`, termasuk lewat export.
 7. Kode di `lib/` mengimpor file di luar `lib/`, misalnya showcase.
+8. `core` selain token mengimpor `shared`, `features`, atau `app`.
+9. Satu fitur mengimpor fitur lain di luar [tabel hubungan](../README.md#hubungan-antar-fitur).
+10. `geolocator` dipakai di luar `GeolocatorLocationSource`, atau diteruskan lewat export.
+11. `core/geospatial` memakai apa pun selain `dart:math` dan isinya sendiri.
+12. `features/*/domain` memakai apa pun selain Dart murni, `core/geospatial`, dan domain.
 
 Yang dibaca adalah `import`, `export`, dan `part` di awal file, baik relatif, package, maupun bersyarat. Tes yang sama membuat pelanggaran contoh di folder sementara untuk memastikan pemeriksanya bekerja.
 

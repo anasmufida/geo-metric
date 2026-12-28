@@ -2,7 +2,7 @@
 
 **Stage 07.** Setiap algoritma ditulis dengan 12 bagian yang sama. Kode Dart di sini adalah contoh belajar, bukan bagian aplikasi.
 
-Semua angka contoh dihitung dengan skrip terpisah pada 27 Desember 2026. Belum ada unit test Dart untuk algoritma ini.
+Semua angka contoh dihitung dengan skrip terpisah pada 27 Desember 2026. Kode yang sebenarnya dan hasil tesnya ada di [Mesin hitung spasial](spatial-engine.md). ALG-09 belum dibuat.
 
 ## Data latihan
 

@@ -1,6 +1,8 @@
 # ADR-009: Foto di garis batas ikut menjadi dokumentasi
 
-**Status:** Proposed. Bahan diskusi, belum disetujui dan belum diterapkan.
+**Status:** Proposed. Belum disetujui.
+
+**Catatan implementasi, 29 Desember 2026:** Kode Phase 04 hanya membedakan dalam, luar, dan batas dengan toleransi 0,01 m. Aturan apakah foto di batas ikut **belum** dibuat. Lihat [Mesin hitung spasial](../spatial-engine.md).
 
 ## Permasalahan
 

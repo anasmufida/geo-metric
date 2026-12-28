@@ -1,6 +1,8 @@
 # ADR-010: Centroid dengan titik pengganti
 
-**Status:** Proposed. Bahan diskusi, belum disetujui dan belum diterapkan.
+**Status:** Proposed. Belum disetujui.
+
+**Catatan implementasi, 29 Desember 2026:** Kode Phase 04 hanya menghitung centroid luas. Titik pengganti dan pilihan untuk QR **belum** dibuat. Lihat [Mesin hitung spasial](../spatial-engine.md).
 
 ## Permasalahan
 

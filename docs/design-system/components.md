@@ -1,6 +1,6 @@
 # Komponen global
 
-Enam belas widget yang dipakai ulang di semua fitur. Semuanya hanya menerima data dan callback. Tidak ada yang memakai Riverpod atau mengenal bidang, foto, dan survei.
+Sembilan belas widget yang dipakai ulang di semua fitur. Semuanya hanya menerima data dan callback. Tidak ada yang memakai Riverpod atau mengenal bidang, foto, dan survei.
 
 Aturan membuat dan mengubah komponen ada di [Aturan arsitektur komponen](architecture-rules.md). Semua keadaannya bisa dicoba lewat [showcase](README.md#showcase).
 
@@ -17,6 +17,11 @@ Aturan membuat dan mengubah komponen ada di [Aturan arsitektur komponen](archite
 | `FloatingNavBar` | `lib/shared/widgets/navigation/floating_nav_bar.dart` | `72:19758`, bernama `Navigation/Floating` |
 | `AppBottomSheet` | `lib/shared/widgets/sheets/app_bottom_sheet.dart` | `28:45366`, `31:57911`, `28:54997`, bernama `AppFloatingSheet` |
 | `ConfirmSheet` | `lib/shared/widgets/sheets/confirm_sheet.dart` | `28:47286`, `28:56038`, `28:53007`, `28:53242` |
+| `OptionSheet` | `lib/shared/widgets/sheets/option_sheet.dart` | `28:45295` |
+| `MapLabel` | `lib/shared/widgets/map/map_label.dart` | `74:20118`, `74:20117` |
+| `MapScaleLabel` | `lib/shared/widgets/map/map_scale_label.dart` | Skala di 01.02 dan 13.01 |
+| `MapFooter` | `lib/shared/widgets/map/map_footer.dart` | Kredit mengikuti 02.04 |
+| `MapPanel` | `lib/shared/widgets/map/map_panel.dart` | `28:44862`, `28:52044` |
 | `AppListTile` | `lib/shared/widgets/cards/app_list_tile.dart` | `74:20112`, `74:20108`, `74:20121` |
 | `StatusBanner` | `lib/shared/widgets/feedback/status_banner.dart` | `74:20106` |
 | `EmptyState` | `lib/shared/widgets/feedback/empty_state.dart` | Usulan, mengikuti `28:55617` |
@@ -31,7 +36,8 @@ Aturan membuat dan mengubah komponen ada di [Aturan arsitektur komponen](archite
 | `inputs/` | `AppTextField`, `AppCheckRow` |
 | `navigation/` | `AppTopBar`, `AppTabBar`, `FloatingNavBar` |
 | `cards/` | `AppCard`, `AppListTile` |
-| `sheets/` | `AppBottomSheet`, `ConfirmSheet` |
+| `sheets/` | `AppBottomSheet`, `ConfirmSheet`, `OptionSheet`, `showUnavailableSheet`, `showSettingsSheet` |
+| `map/` | `MapLabel`, `MapScaleLabel`, `MapFooter`, `MapPanel` |
 | `feedback/` | `StatusBanner`, `EmptyState`, `ErrorState`, `LoadingState`, `StateMessage` |
 | `icons/` | `AppIcon` |
 
@@ -136,6 +142,7 @@ AppTextField(
 | `errorText` | Kosong | Pesan kesalahan dari halaman |
 | `enabled` | `true` | `false` untuk kolom abu |
 | `readOnly` | `false` | `true` agar isi bisa disalin tetapi tidak diubah |
+| `autocorrect` | `true` | `false` untuk nama tempat, agar tidak diganti keyboard |
 | `keyboardType`, `textInputAction`, `inputFormatters` | Bawaan Flutter | Jenis keyboard, tombol pojok, dan penyaring huruf |
 | `onChanged`, `onSubmitted` | Kosong | Callback |
 

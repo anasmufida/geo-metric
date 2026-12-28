@@ -1,6 +1,6 @@
 # ADR-003: Riverpod untuk state dan DI
 
-**Status:** Accepted, 28 Desember 2026, sebagai bagian dari [ADR-002](ADR-002-arsitektur.md). Belum dipasang di kode.
+**Status:** Accepted, 28 Desember 2026, sebagai bagian dari [ADR-002](ADR-002-arsitektur.md). Dipasang di Phase 03, 29 Desember 2026, dengan `flutter_riverpod` 3.5.0. Pemakaiannya dijelaskan di [Kerangka, halaman Peta, dan lokasi](../map-and-location.md).
 
 ## Permasalahan
 

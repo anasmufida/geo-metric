@@ -32,6 +32,7 @@ Semua ada di `AppColors`, file `lib/core/theme/app_colors.dart`.
 | `surfaceMuted` | `#F0F0F0` | Tombol kedua, input, kapsul navigasi |
 | `divider` | `#ECECF0` | Garis pemisah |
 | `disabled` | `#E5E6EC` | Kontrol nonaktif |
+| `handle` | `#B6B8C0` | Pegangan panel di halaman Peta |
 | `scrim` | `#101018` 28% | Area gelap di belakang sheet |
 | `accent` | `#DA7646` | Ikon. Bukan tulisan kecil, kontrasnya hanya sekitar 3,2 |
 | `success`, `warning`, `error` | `#187258`, `#995019`, `#B43339` | Status |
@@ -62,7 +63,7 @@ Font Poppins. Ambil gayanya dari `Theme.of(context).textTheme`, jangan menulis `
 File `lib/core/theme/app_dimens.dart`.
 
 - **`AppSpacing`:** `s4`, `s8`, `s12`, `s16`, `s20`, `s24`, `s32`, `s40`. Angkanya adalah nilainya.
-- **`AppRadius`:** `thumbnail` 12, `cardSmall` 20, `card` 24, `sheet` 28, `map` 36, `pill` 100.
+- **`AppRadius`:** `thumbnail` 12, `cardSmall` 20, `card` 24, `sheet` 28, `map` 36, `mapPage` 28, `panel` 36, `pill` 100.
 - **`AppSizes`, komponen:** `touchTarget` 44, `field` 48, `button` 54, `chip` 36, `navBar` 58, `navTab` 54, `thumbnail` 52.
 - **`AppSizes`, ikon:** `iconSmall` 16, `iconMedium` 20, `iconButton` 22, `iconLarge` 24, `iconFeature` 32.
 
@@ -76,7 +77,7 @@ File `lib/core/theme/app_effects.dart`.
 |---|---|
 | `AppShadows` | `floating` untuk tombol mengambang, `activeTab` untuk tab aktif |
 | `AppGradients` | `card`, `screen`, `sheet`, `navFade` |
-| `AppMotion` | `press` 100 ms, `release` pegas, `move` 260 ms, `sheetOpen` 340 ms, `sheetClose` 240 ms, `enter`, `exit`, `sheetBlur` 3 |
+| `AppMotion` | `press` 100 ms, `release` pegas, `move` 260 ms, `dissolve` 160 ms, `sheetOpen` 340 ms, `sheetClose` 240 ms, `enter`, `exit`, `sheetBlur` 3 |
 
 `AppMotion.isReduced(context)` memeriksa pengaturan kurangi gerakan. `ReducedMotionScope` di `lib/app/` meneruskan perubahan Reduce Motion iOS selama aplikasi terbuka.
 
@@ -105,6 +106,7 @@ fvm flutter test
 | `test/shared/widgets/` | Ukuran, callback, keadaan, gerakan, dan semantik setiap komponen |
 | `test/showcase/` | Semua halaman di 5 ukuran layar dan 3 ukuran huruf, area sentuh, label, kontras, keyboard, sheet |
 | `test/core/map/`, `test/features/home/` | Peta dasar dan halaman Beranda, dengan tile tiruan |
+| `test/app/`, `test/core/providers/`, `test/core/platform/` | Kerangka tab, halaman Peta, dan lokasi, dengan GPS tiruan |
 | `test/architecture/` | Arah import dan isolasi showcase |
 | `test/splash_gate_test.dart` | Splash ke Beranda dan perubahan Reduce Motion |
 
