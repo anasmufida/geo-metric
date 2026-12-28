@@ -21,15 +21,14 @@ Bila layar menghitung luas, menulis SQL, dan membaca GPS sekaligus, maka menggan
 Pisahkan berdasarkan alasan berubah:
 
 - Tampilan berubah karena desain → **presentation**.
-- Langkah kerja berubah karena alur → **application**.
-- Aturan berubah karena GIS dan bisnis → **domain**.
+- Aturan dan langkah kerja berubah karena GIS dan bisnis → **domain**.
 - Cara menyimpan berubah karena teknologi → **data**.
 
 Panah ketergantungan selalu menuju domain, yang paling jarang berubah karena teknologi.
 
 ### 5. Hubungan dengan GeoMetric
 
-Menyimpan bidang melewati keempatnya: panel nama (16.06) → `SaveParcel` → validasi → repository SQLite.
+Menyimpan bidang melewati ketiganya: panel nama (16.06) → `SaveParcel` → validasi → repository SQLite.
 
 ### 6. Contoh kasus sederhana
 
@@ -43,7 +42,7 @@ abstract interface class ParcelRepository {
   Future<void> save(Parcel parcel);
 }
 
-// application: langkah kerja, tidak tahu widget
+// domain: use case, tidak tahu widget
 class SaveParcel {
   SaveParcel(this.repo);
   final ParcelRepository repo;
@@ -91,31 +90,28 @@ Uji arsitektur Anda dengan satu pertanyaan: *dapatkah luas dihitung tanpa menyal
 | Modular (banyak package) | Tidak | Biaya konfigurasi tanpa tim terpisah |
 | DDD pragmatis | Sebagian | Ambil entity, value object, dan aggregate saja |
 
-**Rekomendasi:** feature-first dengan tiga lapisan, ditambah satu modul `geospatial` berisi Dart murni. Lihat [ADR-002](decisions/ADR-002-arsitektur.md).
+**Dipilih:** Pragmatic Clean Architecture, yaitu feature-first dengan lapisan `data`, `domain`, `presentation`, ditambah satu modul `geospatial` berisi Dart murni. Ringkasannya di [README.md](README.md), alasannya di [ADR-002](decisions/ADR-002-arsitektur.md).
 
 ## Tanggung jawab lapisan
 
 | Lapisan | Isi | Tidak boleh |
 |---|---|---|
-| Presentation | Halaman, widget, controller Riverpod, state | Menghitung luas, menulis SQL |
-| Application | Use case multi langkah, sesi kamera, sketsa, ekspor | Mengenal widget |
-| Domain | Entity, value object, geometri, validasi, kontrak repository | Mengimpor Flutter atau plugin |
+| Presentation | Halaman, widget, provider dan notifier Riverpod, state sesi kamera dan sketsa | Menghitung luas, menulis SQL |
+| Domain | Entity, value object, validasi, kontrak repository, use case multi langkah | Mengimpor Flutter atau plugin |
 | Data dan infrastruktur | SQLite, berkas, GPS, sensor, kamera, proj4dart, PDF, KMZ | Menentukan aturan bisnis |
 
 Aturan ketergantungan: semua panah mengarah ke domain. Domain tidak mengenal siapa pun.
 
 ```mermaid
 flowchart TD
-  UI["Presentation"] --> APP["Application"]
-  APP --> DOM["Domain dan geospatial<br/>Dart murni"]
-  UI --> DOM
+  UI["Presentation"] --> DOM["Domain dan geospatial<br/>Dart murni"]
   INF["Data dan infrastruktur"] --> DOM
-  APP -.->|"lewat kontrak"| INF
+  UI -.->|"provider merangkai"| INF
 ```
 
 ## Dependency inversion, contoh nyata
 
-`SaveParcel` butuh menyimpan bidang. Ia bergantung pada `ParcelRepository` (kontrak di domain), bukan sqflite. Riverpod memasang `SqliteParcelRepository` saat aplikasi berjalan dan versi tiruan saat diuji.
+`SaveParcel` butuh menyimpan bidang. Ia bergantung pada `ParcelRepository` (kontrak di domain), bukan sqflite. Riverpod memasang `ParcelRepositoryImpl` saat aplikasi berjalan dan versi tiruan saat diuji.
 
 Kontrak dibuat hanya untuk hal yang benar-benar diganti saat uji: repository, sumber posisi, sumber orientasi, penyimpanan foto, dan transformasi koordinat. Selain itu, pakai kelas langsung.
 
@@ -137,7 +133,7 @@ Tidak ada `BuildContext`, `Position`, atau `Database`. Uji cukup dengan `dart te
 
 ## Error handling
 
-Infrastruktur melempar galat teknis. Application mengubahnya menjadi `Failure` yang dikenal: `PermissionDenied`, `LocationUnavailable`, `SensorUnavailable`, `StorageFull`, `WriteFailed`, `InvalidPolygon`, `InvalidOffset`. UI memetakan setiap jenis ke satu pesan. Karena `sealed`, kompilator mengingatkan bila ada jenis yang belum ditangani.
+Datasource melempar galat teknis. Repository mengubahnya menjadi `Failure` yang dikenal: `PermissionDenied`, `LocationUnavailable`, `SensorUnavailable`, `StorageFull`, `WriteFailed`, `InvalidPolygon`, `InvalidOffset`. UI memetakan setiap jenis ke satu pesan. Karena `sealed`, kompilator mengingatkan bila ada jenis yang belum ditangani.
 
 ## Keamanan, privasi, dan keandalan
 

@@ -41,13 +41,11 @@ flowchart TD
     PD["ParcelDraft pages"]
     HI["HistoryPage"]
     RP["ReportPreviewPage"]
-  end
-  subgraph A["Application"]
     CC["CaptureController"]
     DC["ParcelDraftController"]
-    EX["ExportParcel"]
   end
   subgraph D["Domain"]
+    EX["ExportParcel"]
     GS["geospatial"]
     PR["PhotoPointRepository"]
     PA["ParcelRepository"]
