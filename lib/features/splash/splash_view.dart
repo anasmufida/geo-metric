@@ -119,7 +119,7 @@ class SplashView extends StatelessWidget {
           // Warna bagian yang terisi.
           color: AppColors.ink,
           // Warna bagian yang belum terisi.
-          backgroundColor: AppColors.progressTrack,
+          backgroundColor: AppColors.surfaceMuted,
           // Teks yang dibacakan pembaca layar.
           semanticsLabel: 'Memuat',
         ),
