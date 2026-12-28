@@ -1,4 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Izin internet untuk mengambil gambar peta. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
         android:label="geo_metric"
         android:name="${applicationName}"
