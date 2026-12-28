@@ -12,15 +12,17 @@
 
 GeoMetric is a Flutter mobile application intended for field surveys, geotagged documentation, and land measurement.
 
-The project is in early development. The application foundation is in place; the GIS and survey features are not implemented yet.
+The project is in early development. The application foundation and an interactive basemap are in place; the survey and measurement features are not implemented yet.
 
 ## Features
 
 - Native launch screen on Android and iOS.
 - In-app splash screen with a progress bar tied to startup tasks.
 - Error message with a retry action when a startup task fails.
+- Home screen with an interactive OpenStreetMap map that supports pan and pinch zoom.
+- Map loading and error messages with a retry action.
 
-The home screen is currently a placeholder.
+Geotagging, land measurement, the map page, and history are not available yet. Their buttons show a notice.
 
 ## Supported Platforms
 
@@ -38,6 +40,8 @@ The application has not been tested on physical devices.
 | Flutter 3.47.0 | Application framework |
 | Dart 3.13.0 | Programming language |
 | FVM | Flutter version management |
+| flutter_map | Interactive map |
+| latlong2 | Geographic coordinates |
 | flutter_test | Widget testing |
 | flutter_lints | Static analysis rules |
 | Poppins | Application typeface |
@@ -84,7 +88,9 @@ fvm flutter run -d <device-id>
 
 ### Verify Application
 
-The splash screen should appear, fill its progress bar, and fade into the home screen.
+The splash screen should appear, fill its progress bar, and fade into the home screen. The map needs an internet connection.
+
+OpenStreetMap is the only available basemap. Satellite imagery is not available yet.
 
 ## Project Structure
 
@@ -97,9 +103,10 @@ geo-metric/
 ├── ios/                  iOS project
 ├── lib/
 │   ├── app/              Root widget and startup tasks
+│   ├── core/map/         Basemap definitions and map settings
 │   ├── core/theme/       Shared color tokens
 │   ├── features/
-│   │   ├── home/         Placeholder home screen
+│   │   ├── home/         Home screen with an interactive map
 │   │   └── splash/       Splash screen
 │   └── main.dart         Entry point
 └── test/                 Widget tests
@@ -132,7 +139,7 @@ Routing, dependency injection, local storage, and spatial computation are not im
 fvm flutter test
 ```
 
-The tests cover the startup flow, retry behavior, and splash layout on several screen sizes.
+The tests cover the startup flow, shared components, the home screen, and dependency rules. Map tests use fake tiles and never contact a tile server.
 
 ## Build & Release
 
