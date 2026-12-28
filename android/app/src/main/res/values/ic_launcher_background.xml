@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Kumpulan pengaturan yang dibaca Android. -->
+<resources>
+    <!-- Hitam, untuk latar ikon aplikasi. -->
+    <color name="ic_launcher_background">#000000</color>
+</resources>
