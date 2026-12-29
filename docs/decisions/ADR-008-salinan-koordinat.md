@@ -1,6 +1,10 @@
 # ADR-008: Vertex menyimpan salinan koordinat
 
-**Status:** Proposed. Bahan diskusi, belum disetujui dan belum diterapkan.
+**Status:** Proposed. Belum disetujui.
+
+**Catatan Phase 06:** `parcel_vertices` sudah menyimpan koordinatnya sendiri. Referensi foto belum dibuat karena bidang dari titik foto belum ada. Keputusan ini masih menunggu persetujuan.
+
+**Catatan Phase 08:** sebagai keputusan implementasi sementara, koordinat disalin saat titik foto dipilih, dan `source_photo_id` dikosongkan saat fotonya dihapus. Lihat [Bidang dari titik foto](../photo-polygon-digitization.md).
 
 ## Permasalahan
 

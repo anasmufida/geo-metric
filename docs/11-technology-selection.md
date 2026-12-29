@@ -96,13 +96,14 @@ Rekomendasi: jangan menaikkan Flutter di tengah proyek. Tentukan satu versi, lal
 | Framework | Flutter + Dart | 3.44.1 terpasang | BSD-3 | Ya | Kotlin | Disepakati |
 | State dan DI | flutter_riverpod | 3.5.0 | MIT | Ya, 3.4.3 | Bloc, GetIt 9.3.0 | Satu alat untuk state dan DI, mudah diganti saat uji |
 | Navigasi | go_router | 18.2.1 | BSD-3 | Ya, 17.5.0 | Navigator | Tiga tab dengan riwayat masing-masing |
-| Database | sqflite | 2.4.8 | BSD-2 | Ya | Drift 2.36.0 (MIT) | SQL terlihat, empat tabel |
+| Database | Drift, dipakai sejak Phase 06 | 2.36.0 | MIT | Ya | sqflite 2.4.8 (BSD-2) | Query diperiksa saat kode dibuat, daftar reaktif, SQL tetap terlihat. ADR-004 masih Proposed |
 | Peta | flutter_map | 8.4.0 | BSD-3 | Ya | Google Maps | Bebas memilih tile, gambar poligon di Dart |
 | GPS | geolocator | 14.2.0 | MIT | Ya | Native | Memberi akurasi, waktu, `isMocked` |
-| Kamera | camera | 0.12.2 | BSD-3 | Ya | Native CameraX | Pratinjau dapat ditimpa watermark |
+| Kamera | camera, dipakai sejak Phase 07 | 0.12.2 | BSD-3 | Ya | Native CameraX | Pratinjau di dalam aplikasi |
+| Penulis JPEG | image, dipakai sejak Phase 07 | 4.15.1 | MIT | Ya | - | Flutter sendiri hanya bisa menulis PNG |
 | Orientasi | flutter_rotation_sensor | 0.4.1 | MIT | Tidak | sensors_plus 7.1.1, kanal native, flutter_compass | Rotation vector, bukan sensor mentah. Perlu uji perangkat |
 | Deklinasi | geomag | 0.3.0 | MIT | Tidak | `GeomagneticField` Android | Magnetik ke utara sebenarnya |
-| Proyeksi | proj4dart | 3.0.1 | MIT | Ya | Rumus sendiri | Hasil sama dengan hitungan independen |
+| Proyeksi | Rumus sendiri, Dart murni | - | - | - | proj4dart 3.0.1 (MIT) | Dipilih di Phase 04: hanya satu proyeksi, tanpa dependensi baru, cocok dengan PROJ. Lihat [Mesin hitung spasial](spatial-engine.md) |
 | PDF | pdf | 3.14.0 | Apache-2.0 | Ya | - | Tabel dan halaman berlanjut |
 | Pratinjau PDF | Widget sendiri | - | - | - | printing | 23.xx adalah layar bergaya, bukan penampil PDF |
 | QR di PDF | `BarcodeWidget` dari pdf | barcode 2.2.9 | Apache-2.0 | Ya, transitif | qr_flutter 4.1.0 (rilis 2023) | Tidak menambah paket |

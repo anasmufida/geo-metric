@@ -1,6 +1,8 @@
 # ADR-004: sqflite dengan tabel relasional
 
-**Status:** Proposed. Bahan diskusi, belum disetujui dan belum diterapkan.
+**Status:** Proposed. Belum disetujui.
+
+**Catatan Phase 06:** kode memakai alternatif 2, Drift, sebagai keputusan implementasi sementara. SQL tetap terlihat karena ditulis di berkas `.drift`. Yang mengubah rekomendasi adalah kebutuhan daftar yang berubah sendiri dan pencatatan versi skema. Lihat [Database lokal](../local-database.md). Keputusan ini masih menunggu persetujuan.
 
 ## Permasalahan
 

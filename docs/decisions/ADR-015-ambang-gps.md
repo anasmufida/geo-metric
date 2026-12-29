@@ -2,6 +2,8 @@
 
 **Status:** Pending Validation. Bahan diskusi, belum disetujui dan belum diterapkan.
 
+**Catatan Phase 07:** sebagai keputusan implementasi sementara, posisi berumur di atas 5 detik ditolak, dan akurasi di atas 20 m hanya diperingatkan. Lihat [Kamera dan lokasi](../camera-and-location.md). Keputusan ini masih menunggu persetujuan.
+
 ## Permasalahan
 
 Apa yang dilakukan saat akurasi GPS buruk?
