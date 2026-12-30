@@ -1,23 +1,14 @@
-import 'dart:isolate';
-import 'dart:math';
 import 'dart:typed_data';
-import 'dart:ui'
-    show
-        Image,
-        ImmutableBuffer,
-        PictureRecorder,
-        TargetImageSize,
-        instantiateImageCodecWithSize;
+import 'dart:ui' show Image, PictureRecorder;
 
 import 'package:flutter/painting.dart';
-import 'package:image/image.dart' as img;
 
 import '../../theme/app_colors.dart';
 import '../../theme/app_typography.dart';
+import 'photo_codec.dart';
 import 'photo_stamper.dart';
 
 // Pencetak tulisan memakai kanvas Flutter, sehingga Poppins bisa dipakai.
-// Hanya pembuatan JPEG yang memakai paket image, karena Flutter hanya bisa PNG.
 class CanvasPhotoStamper implements PhotoStamper {
   // Tidak menyimpan data, jadi bisa const.
   const CanvasPhotoStamper();
@@ -42,7 +33,7 @@ class CanvasPhotoStamper implements PhotoStamper {
   @override
   Future<StampedImage> stamp(String path, List<StampLine> lines) async {
     try {
-      final photo = await _decode(path);
+      final photo = await decodePhoto(path, maxSide: maxSide);
       final Image stamped;
       try {
         stamped = await _draw(photo, lines);
@@ -58,34 +49,18 @@ class CanvasPhotoStamper implements PhotoStamper {
         stamped.dispose();
       }
       if (pixels == null) throw const StampFailure();
-      final bytes = await _encode(pixels, width, height);
+      final bytes = await encodePhoto(
+        pixels,
+        width: width,
+        height: height,
+        quality: quality,
+      );
       return (bytes: bytes, width: width, height: height);
     } on StampFailure {
       rethrow;
     } catch (_) {
       // Mesin gambar melempar beberapa jenis galat untuk berkas rusak.
       throw const StampFailure();
-    }
-  }
-
-  // Baca foto langsung pada ukuran akhirnya, supaya memori tidak melonjak.
-  // Mesin Flutter sekaligus menegakkan foto menurut arah di EXIF.
-  static Future<Image> _decode(String path) async {
-    final codec = await instantiateImageCodecWithSize(
-      await ImmutableBuffer.fromFilePath(path),
-      getTargetSize: (width, height) {
-        final scale = maxSide / max(width, height);
-        if (scale >= 1) return const TargetImageSize();
-        return TargetImageSize(
-          width: (width * scale).round(),
-          height: (height * scale).round(),
-        );
-      },
-    );
-    try {
-      return (await codec.getNextFrame()).image;
-    } finally {
-      codec.dispose();
     }
   }
 
@@ -155,27 +130,4 @@ class CanvasPhotoStamper implements PhotoStamper {
     };
     return base.apply(fontSizeFactor: scale, letterSpacingFactor: scale);
   }
-
-  // Buat JPEG di isolate lain, supaya tampilan tidak tersendat.
-  static Future<Uint8List> _encode(ByteData pixels, int width, int height) {
-    // Pindahkan isinya, bukan menyalinnya dua kali.
-    final data = TransferableTypedData.fromList([pixels]);
-    return Isolate.run(() => _encodeJpeg(data, width, height));
-  }
-
-  // Berkas baru tidak membawa EXIF apa pun dari kamera.
-  static Uint8List _encodeJpeg(
-    TransferableTypedData data,
-    int width,
-    int height,
-  ) => img.encodeJpg(
-    img.Image.fromBytes(
-      width: width,
-      height: height,
-      bytes: data.materialize(),
-      numChannels: 4,
-    ),
-    quality: quality,
-    chroma: img.JpegChroma.yuv420,
-  );
 }
