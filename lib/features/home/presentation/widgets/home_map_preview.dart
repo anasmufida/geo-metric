@@ -2,9 +2,11 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:latlong2/latlong.dart';
 
 import '../../../../core/constants/app_icons.dart';
 import '../../../../core/map/basemap.dart';
+import '../../../../core/map/fit_points.dart';
 import '../../../../core/map/map_config.dart';
 import '../../../../core/map/map_load.dart';
 import '../../../../core/map/map_view.dart';
@@ -32,6 +34,8 @@ class HomeMapPreview extends ConsumerStatefulWidget {
     required this.createTiles,
     required this.esriApiKey,
     required this.onViewChanged,
+    this.savedLayers = const [],
+    this.savedPoints = const [],
   });
 
   // Peta dasar yang sedang dipakai.
@@ -49,6 +53,12 @@ class HomeMapPreview extends ConsumerStatefulWidget {
   // Memberi tahu halaman setiap peta digeser atau diperbesar.
   final ValueChanged<MapView> onViewChanged;
 
+  // Lapisan bidang dan titik foto tersimpan.
+  final List<Widget> savedLayers;
+
+  // Letak semua data tersimpan.
+  final List<LatLng> savedPoints;
+
   // Membuat tempat menyimpan pengendali peta.
   @override
   ConsumerState<HomeMapPreview> createState() => _HomeMapPreviewState();
@@ -56,6 +66,20 @@ class HomeMapPreview extends ConsumerStatefulWidget {
 
 class _HomeMapPreviewState extends ConsumerState<HomeMapPreview>
     with LocateOnMap {
+  // Ruang di sekitar data tersimpan, supaya tidak tertutup tombol dan kredit.
+  static const _savedPadding = EdgeInsets.fromLTRB(
+    AppSpacing.s40,
+    AppSpacing.s40,
+    72,
+    72,
+  );
+
+  // Perbesaran paling dekat, supaya sudut lahan kecil tetap terpisah.
+  static const _savedZoom = 18.0;
+
+  // Tanda peta sudah diarahkan ke data tersimpan.
+  var _hasShownSaved = false;
+
   // Pendengar gerakan peta.
   late final StreamSubscription<void> _moves;
 
@@ -69,6 +93,32 @@ class _HomeMapPreviewState extends ConsumerState<HomeMapPreview>
         zoom: event.camera.zoom,
       )),
     );
+    _showSavedOnce();
+  }
+
+  // Data tersimpan bisa selesai dibaca setelah peta tampil.
+  @override
+  void didUpdateWidget(HomeMapPreview oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _showSavedOnce();
+  }
+
+  // Mengarahkan peta ke data tersimpan, sekali saja sejak aplikasi dibuka.
+  void _showSavedOnce() {
+    if (_hasShownSaved || widget.savedPoints.isEmpty) return;
+    _hasShownSaved = true;
+    final points = widget.savedPoints;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      // Peta yang sudah digeser pengguna atau GPS dibiarkan di tempatnya.
+      if (mapController.camera.center != MapConfig.initialCenter) return;
+      fitPoints(
+        mapController,
+        points,
+        padding: _savedPadding,
+        maxZoom: _savedZoom,
+      );
+    });
   }
 
   // Berhenti mendengarkan sebelum pengendali dilepas.
@@ -112,6 +162,7 @@ class _HomeMapPreviewState extends ConsumerState<HomeMapPreview>
           createTiles: widget.createTiles,
           esriApiKey: widget.esriApiKey,
           layers: [
+            ...widget.savedLayers,
             if (location.last case final last?)
               UserLocationLayer(
                 fix: last.fix,

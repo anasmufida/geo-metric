@@ -15,16 +15,20 @@ import '../features/geotag/presentation/pages/photo_detail_page.dart';
 import '../features/geotag/presentation/providers/photo_providers.dart';
 import '../features/geotag/presentation/widgets/geotag_mode_sheet.dart';
 import '../features/geotag/presentation/widgets/photo_pin_layer.dart';
+import '../features/home/presentation/pages/guide_page.dart';
 import '../features/home/presentation/pages/home_page.dart';
 import '../features/history/presentation/pages/history_page.dart';
 import '../features/map/presentation/pages/map_page.dart';
 import '../features/parcel/domain/models/parcel_method.dart';
+import '../features/parcel/domain/models/vertex_source.dart';
 import '../features/parcel/presentation/pages/parcel_detail_page.dart';
 import '../features/parcel/presentation/pages/parcel_digitize_page.dart';
 import '../features/parcel/presentation/pages/photo_polygon_page.dart';
 import '../features/parcel/presentation/providers/parcel_providers.dart';
 import '../features/parcel/presentation/widgets/parcel_method_sheet.dart';
 import '../features/parcel/presentation/widgets/saved_parcel_layer.dart';
+import '../features/report/presentation/pages/report_page.dart';
+import '../features/report/presentation/widgets/export_sheet.dart';
 import '../shared/widgets/navigation/floating_nav_bar.dart';
 import '../shared/widgets/sheets/option_sheet.dart';
 
@@ -165,6 +169,30 @@ class _AppShellState extends ConsumerState<AppShell> {
     ), firstPhotoId: photo.id);
   }
 
+  // Membuat bidang di sekitar titik foto terbaru.
+  Future<void> _createFromPhotos() async {
+    final newest = ref.read(photoPointsProvider).value?.firstOrNull;
+    if (_isFlowOpen || newest == null) return;
+    _isFlowOpen = true;
+    // Peta dibuka selebar kawasan, lalu mendekat ke titik di sekitarnya.
+    await _chooseCorners((center: pinOf(newest), zoom: MapConfig.initialZoom));
+  }
+
+  // Membuka penjelasan aplikasi. Tombol mulainya membuka pilihan foto.
+  Future<void> _openGuide() async {
+    if (!_canOpenPage) return;
+    var wantsPhotos = false;
+    await _push<void>(
+      (_) => GuidePage(
+        onStart: () {
+          wantsPhotos = true;
+          _closePages();
+        },
+      ),
+    );
+    if (wantsPhotos && mounted) await _takePhotos();
+  }
+
   // Membuka pemilihan titik foto, atau kamera jika titiknya belum cukup.
   Future<void> _chooseCorners(MapView view, {String? firstPhotoId}) async {
     var needsPhotos = false;
@@ -212,16 +240,37 @@ class _AppShellState extends ConsumerState<AppShell> {
     if (_isFlowOpen) return;
     _isFlowOpen = true;
     final method = await GeotagModeSheet.show(context);
-    // Hanya posisi HP yang tersedia, jadi metodenya tidak perlu diteruskan.
+    // Titik yang dipilih menjadi sudut pertama bidang, dari halaman hasil.
+    PhotoPoint? corner;
+    // Tanda pengguna ingin langsung menyusun bidang.
+    var wantsParcel = false;
     if (mounted && method != null) {
       await _push<void>(
         (_) => PhotoCapturePage(
+          method: method,
           onOpenPhotos: () =>
               _leavePage(_history, category: HistoryCategory.photos),
+          onOpenPhoto: (id) => _showPhoto(
+            id,
+            onCreateParcel: (photo) {
+              corner = photo;
+              _closePages();
+            },
+          ),
+          onCreateParcel: () {
+            wantsParcel = true;
+            _closePages();
+          },
         ),
       );
     }
     _isFlowOpen = false;
+    if (!mounted) return;
+    if (corner case final photo?) {
+      await _createFromPhoto(photo);
+    } else if (wantsParcel) {
+      await _createFromPhotos();
+    }
   }
 
   // Membuka satu titik foto di atas semua tab.
@@ -230,11 +279,14 @@ class _AppShellState extends ConsumerState<AppShell> {
   }
 
   // Membuka satu titik foto di atas halaman yang sedang tampil.
-  void _showPhoto(String id) => _push<void>(
+  Future<void> _showPhoto(
+    String id, {
+    ValueChanged<PhotoPoint>? onCreateParcel,
+  }) => _push<void>(
     (_) => PhotoDetailPage(
       photoId: id,
       onOpenMap: _showPhotoOnMap,
-      onCreateParcel: _createFromPhoto,
+      onCreateParcel: onCreateParcel ?? _createFromPhoto,
     ),
   );
 
@@ -275,6 +327,8 @@ class _AppShellState extends ConsumerState<AppShell> {
         onOpenHistory: () =>
             _leavePage(_history, category: HistoryCategory.parcels),
         onOpenPhoto: _showPhoto,
+        onOpenReport: () => _push<void>((_) => ReportPage(parcelId: id)),
+        onExport: () => ExportSheet.show(context, parcelId: id),
       ),
     );
   }
@@ -330,17 +384,7 @@ class _AppShellState extends ConsumerState<AppShell> {
           index: _index,
           sizing: StackFit.expand,
           children: [
-            _tab(
-              _home,
-              HomePage(
-                basemap: basemap,
-                onChooseBasemap: _chooseBasemap,
-                createTiles: widget.createTiles,
-                esriApiKey: widget.esriApiKey,
-                onGeotag: _takePhotos,
-                onParcel: _createParcel,
-              ),
-            ),
+            _tab(_home, _homePage(basemap)),
             // Urutan anak harus tetap, jadi tab yang belum dibuka dikosongkan.
             _opened.contains(_map)
                 ? _tab(_map, _mapPage(basemap))
@@ -363,6 +407,45 @@ class _AppShellState extends ConsumerState<AppShell> {
       ),
     );
   }
+
+  // Menyusun Beranda beserta bidang dan titik foto yang tersimpan.
+  Widget _homePage(BasemapType basemap) => Consumer(
+    builder: (_, ref, _) {
+      final parcels = ref.watch(savedParcelsProvider).value ?? const [];
+      final photos = ref.watch(photoPointsProvider).value ?? const [];
+      // Foto yang sudah menjadi sudut cukup diwakili bidangnya, supaya nama
+      // bidang tidak tertutup di peta yang kecil.
+      final corners = {
+        for (final parcel in parcels)
+          for (final corner in parcel.corners)
+            if (corner.source case PhotoSource(:final photoId?)) photoId,
+      };
+      final loose = [
+        for (final photo in photos)
+          if (!corners.contains(photo.id)) photo,
+      ];
+      return HomePage(
+        basemap: basemap,
+        onChooseBasemap: _chooseBasemap,
+        createTiles: widget.createTiles,
+        esriApiKey: widget.esriApiKey,
+        onGeotag: _takePhotos,
+        onParcel: _createParcel,
+        onHelp: _openGuide,
+        savedLayers: [
+          if (parcels.isNotEmpty)
+            SavedParcelLayer(parcels: parcels, onSelect: _openDetail),
+          // Pilihan menyembunyikan titik di Peta juga berlaku di sini.
+          if (loose.isNotEmpty && _arePhotosVisible)
+            PhotoPinLayer(photos: loose, onSelect: _openPhoto),
+        ],
+        savedPoints: [
+          for (final parcel in parcels) ...outlineOf(parcel),
+          for (final photo in photos) pinOf(photo),
+        ],
+      );
+    },
+  );
 
   // Menyusun halaman Peta beserta bidang dan titik foto yang tersimpan.
   Widget _mapPage(BasemapType basemap) => Consumer(

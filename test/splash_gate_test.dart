@@ -5,11 +5,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:geo_metric/app/app.dart';
 import 'package:geo_metric/app/startup.dart';
+import 'package:geo_metric/core/providers/database_provider.dart';
 import 'package:geo_metric/features/home/presentation/pages/home_page.dart';
 import 'package:geo_metric/features/splash/splash_gate.dart';
 import 'package:geo_metric/features/splash/splash_logo.dart';
 import 'package:geo_metric/features/splash/splash_view.dart';
 
+import 'core/database/test_database.dart';
 import 'features/home/fake_tiles.dart';
 
 // Lingkungan tes yang menganggap frame pertama langsung tampil di layar.
@@ -51,7 +53,12 @@ void main() {
     // Buka aplikasi.
     await open(
       tester,
-      const ProviderScope(child: GeoMetricApp(createTiles: FakeTiles.loaded)),
+      ProviderScope(
+        overrides: [
+          appDatabaseProvider.overrideWithValue(openMemoryDatabase()),
+        ],
+        child: const GeoMetricApp(createTiles: FakeTiles.loaded),
+      ),
     );
     // Pastikan splash tampil.
     expect(find.byType(SplashView), findsOneWidget);
@@ -163,7 +170,12 @@ void main() {
   testWidgets('Reduce Motion iOS langsung diikuti halaman', (tester) async {
     await open(
       tester,
-      const ProviderScope(child: GeoMetricApp(createTiles: FakeTiles.loaded)),
+      ProviderScope(
+        overrides: [
+          appDatabaseProvider.overrideWithValue(openMemoryDatabase()),
+        ],
+        child: const GeoMetricApp(createTiles: FakeTiles.loaded),
+      ),
     );
     await tester.pumpAndSettle();
     // Membaca pengaturan dari halaman yang sedang tampil.

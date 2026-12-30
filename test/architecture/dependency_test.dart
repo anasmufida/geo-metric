@@ -19,7 +19,19 @@ const _locationAdapter =
 const _cameraAdapter = 'lib/core/platform/camera/flutter_camera_source.dart';
 
 // Satu-satunya berkas yang boleh memakai paket pengolah gambar.
-const _imageAdapter = 'lib/core/platform/photo_image/canvas_photo_stamper.dart';
+const _imageAdapter = 'lib/core/platform/photo_image/photo_codec.dart';
+
+// Satu-satunya berkas yang boleh membuka jalur sensor arah.
+const _orientationAdapter =
+    'lib/core/platform/orientation/platform_orientation_source.dart';
+
+// Nama jalur sensor arah di Android dan iOS.
+const _orientationChannel = 'geo_metric/orientation';
+
+// Paket sensor pihak ketiga. Aplikasi memakai kode native sendiri.
+final _sensorPackages = RegExp(
+  r'^package:(sensors_plus|flutter_compass|flutter_rotation_sensor)/',
+);
 
 // Folder penyimpanan berkas foto.
 const _photoStorage = 'lib/core/platform/photo_storage/';
@@ -39,6 +51,20 @@ final _databasePackages = RegExp(r'^package:(drift|sqlite3|path_provider)/');
 final _databaseUsers = RegExp(
   r'^lib/(core/database/|core/providers/|features/[^/]+/data/)',
 );
+
+// Paket laporan beserta satu-satunya tempat yang boleh memakainya.
+final _reportPackages = {
+  'package:pdf/': RegExp(r'^lib/features/report/data/pdf/'),
+  'package:qr/': RegExp(r'^lib/features/report/data/qr/'),
+  'package:archive/': RegExp(r'^lib/features/report/data/kmz/'),
+  'package:xml/': RegExp(r'^lib/features/report/data/kmz/'),
+  'package:share_plus/': RegExp(
+    r'^lib/core/platform/file_handoff/native_file_handoff\.dart$',
+  ),
+};
+
+// Folder penyimpanan berkas ekspor, dipakai seperti berkas foto.
+const _exportStorage = 'lib/core/platform/export_storage/';
 
 // Paket galeri yang tidak dipakai aplikasi.
 final _galleryPackages = RegExp(r'^package:(image_picker|gal|photo_manager)');
@@ -185,10 +211,33 @@ List<String> findViolations(Map<String, String> sources) {
           (path != _cameraAdapter || keyword == 'export')) {
         violations.add('kamera: $path -> $target');
       }
+      // Arah HP hanya dibaca lewat kode native milik aplikasi.
+      if (_sensorPackages.hasMatch(target)) {
+        violations.add('sensor: $path -> $target');
+      }
+      // Pemakai sensor hanya mengenal kontraknya, bukan jalur native-nya.
+      if (target == _orientationAdapter &&
+          !path.startsWith('lib/core/providers/')) {
+        violations.add('sensor: $path -> $target');
+      }
       // Pengolah gambar hanya dikenal pencetak foto.
       if (target.startsWith('package:image/') &&
           (path != _imageAdapter || keyword == 'export')) {
         violations.add('gambar: $path -> $target');
+      }
+      // Pembuat PDF, QR, dan KMZ tidak dikenal di luar foldernya.
+      for (final MapEntry(key: package, value: home)
+          in _reportPackages.entries) {
+        if (target.startsWith(package) &&
+            (!home.hasMatch(path) || keyword == 'export')) {
+          violations.add('laporan: $path -> $target');
+        }
+      }
+      // Halaman tidak boleh menulis berkas ekspor sendiri.
+      if (target.startsWith(_exportStorage) &&
+          !path.startsWith(_exportStorage) &&
+          !_photoStorageUsers.hasMatch(path)) {
+        violations.add('ekspor: $path -> $target');
       }
       // Halaman tidak boleh menulis atau menghapus berkas foto.
       if (target.startsWith(_photoStorage) &&
@@ -224,6 +273,11 @@ List<String> findViolations(Map<String, String> sources) {
           }
         }
       }
+    }
+    // Jalur sensor hanya dibuka di satu tempat.
+    if (path != _orientationAdapter &&
+        _withoutLineComments(sources[path]!).contains(_orientationChannel)) {
+      violations.add('sensor: $path');
     }
     // Lokasi ikon hanya boleh ditulis di daftar ikon.
     if (path != _iconRegistry &&
@@ -421,9 +475,60 @@ void main() {
         {_cameraAdapter: "export 'package:camera/camera.dart';"},
         'kamera: $_cameraAdapter -> package:camera/camera.dart',
       ),
+      'fitur membuka jalur sensor sendiri': (
+        {
+          'lib/features/geotag/a.dart':
+              "const channel = 'geo_metric/orientation';",
+        },
+        'sensor: lib/features/geotag/a.dart',
+      ),
+      'fitur memakai pembaca sensor langsung': (
+        {
+          'lib/features/geotag/a.dart':
+              "import '../../core/platform/orientation/"
+              "platform_orientation_source.dart';",
+        },
+        'sensor: lib/features/geotag/a.dart -> $_orientationAdapter',
+      ),
+      'aplikasi memakai paket sensor': (
+        {
+          'lib/core/platform/orientation/a.dart':
+              "import 'package:sensors_plus/sensors_plus.dart';",
+        },
+        'sensor: lib/core/platform/orientation/a.dart -> '
+            'package:sensors_plus/sensors_plus.dart',
+      ),
       'fitur mengolah gambar sendiri': (
         {'lib/features/geotag/a.dart': "import 'package:image/image.dart';"},
         'gambar: lib/features/geotag/a.dart -> package:image/image.dart',
+      ),
+      'halaman menyusun PDF sendiri': (
+        {
+          'lib/features/report/presentation/a.dart':
+              "import 'package:pdf/widgets.dart';",
+        },
+        'laporan: lib/features/report/presentation/a.dart -> '
+            'package:pdf/widgets.dart',
+      ),
+      'halaman membagikan berkas sendiri': (
+        {
+          'lib/features/report/presentation/a.dart':
+              "import 'package:share_plus/share_plus.dart';",
+        },
+        'laporan: lib/features/report/presentation/a.dart -> '
+            'package:share_plus/share_plus.dart',
+      ),
+      'halaman menulis berkas ekspor': (
+        {
+          'lib/features/report/presentation/a.dart':
+              "import '../../../core/platform/export_storage/b.dart';",
+        },
+        'ekspor: lib/features/report/presentation/a.dart -> '
+            'lib/core/platform/export_storage/b.dart',
+      ),
+      'bidang memakai laporan': (
+        {'lib/features/parcel/a.dart': "import '../report/b.dart';"},
+        'fitur: lib/features/parcel/a.dart -> lib/features/report/b.dart',
       ),
       'halaman memakai penyimpanan berkas': (
         {

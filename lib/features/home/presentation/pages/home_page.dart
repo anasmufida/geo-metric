@@ -1,13 +1,13 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:latlong2/latlong.dart';
 
 import '../../../../core/map/basemap.dart';
 import '../../../../core/map/map_config.dart';
 import '../../../../core/map/map_view.dart';
 import '../../../../core/theme/app_dimens.dart';
 import '../../../../core/theme/app_effects.dart';
-import '../../../../shared/widgets/sheets/unavailable_sheet.dart';
 import '../widgets/home_action_cards.dart';
 import '../widgets/home_header.dart';
 import '../widgets/home_map_preview.dart';
@@ -23,6 +23,9 @@ class HomePage extends StatefulWidget {
     required this.esriApiKey,
     required this.onGeotag,
     required this.onParcel,
+    required this.onHelp,
+    this.savedLayers = const [],
+    this.savedPoints = const [],
   });
 
   // Peta dasar yang sedang dipakai.
@@ -42,6 +45,15 @@ class HomePage extends StatefulWidget {
 
   // Aksi Buat Bidang, dengan bagian peta yang sedang dilihat.
   final ValueChanged<MapView> onParcel;
+
+  // Aksi tombol Bantuan.
+  final VoidCallback onHelp;
+
+  // Lapisan bidang dan titik foto tersimpan.
+  final List<Widget> savedLayers;
+
+  // Letak semua data tersimpan, untuk mengarahkan peta saat dibuka.
+  final List<LatLng> savedPoints;
 
   // Membuat tempat menyimpan bagian peta yang dilihat.
   @override
@@ -99,7 +111,7 @@ class _HomePageState extends State<HomePage> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: AppSpacing.s16,
         children: [
-          HomeHeader(onHelp: () => showUnavailableSheet(context, 'Bantuan')),
+          HomeHeader(onHelp: widget.onHelp),
           // Tinggi peta harus pasti karena halaman bisa digulir.
           SizedBox(
             height: max(mapHeight, _minMapHeight),
@@ -109,6 +121,8 @@ class _HomePageState extends State<HomePage> {
               createTiles: widget.createTiles,
               esriApiKey: widget.esriApiKey,
               onViewChanged: (view) => _view = view,
+              savedLayers: widget.savedLayers,
+              savedPoints: widget.savedPoints,
             ),
           ),
           HomeActionCards(

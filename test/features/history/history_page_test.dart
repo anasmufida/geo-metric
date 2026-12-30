@@ -37,11 +37,14 @@ void main() {
     return shell;
   }
 
-  testWidgets('tab baru dibuat dan dibaca saat dibuka', (tester) async {
+  testWidgets('tab baru dibuat saat dibuka, database dibuka sekali', (
+    tester,
+  ) async {
     final shell = SavedParcelShell(tester);
     await shell.open();
     expect(find.byType(HistoryPage, skipOffstage: false), findsNothing);
-    expect(shell.opened, 0);
+    // Beranda sudah membaca data tersimpan untuk petanya.
+    expect(shell.opened, 1);
     await shell.openTab('Riwayat');
     expect(find.byType(HistoryPage), findsOneWidget);
     expect(shell.opened, 1);
@@ -139,7 +142,9 @@ void main() {
   testWidgets('selama membaca tampil keadaan memuat', (tester) async {
     final shell = SavedParcelShell(tester);
     await shell.open();
-    await tester.tap(find.bySemanticsLabel('Riwayat'));
+    await shell.openTab('Riwayat');
+    // Daftar ringkas bidang baru dibaca saat kategorinya dibuka.
+    await tester.tap(find.text('Bidang'));
     await tester.pump();
     expect(find.byType(LoadingState), findsOneWidget);
     await tester.pumpAndSettle();

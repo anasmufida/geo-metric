@@ -7,13 +7,16 @@ import 'package:geo_metric/core/map/basemap.dart';
 import 'package:geo_metric/core/map/map_config.dart';
 import 'package:geo_metric/core/map/tile_failure.dart';
 import 'package:geo_metric/core/map/widgets/geo_map.dart';
+import 'package:geo_metric/core/providers/database_provider.dart';
 import 'package:geo_metric/core/theme/app_theme.dart';
+import 'package:geo_metric/features/home/presentation/pages/guide_page.dart';
 import 'package:geo_metric/features/home/presentation/widgets/home_action_cards.dart';
 import 'package:geo_metric/shared/widgets/feedback/status_banner.dart';
 import 'package:geo_metric/shared/widgets/navigation/floating_nav_bar.dart';
 import 'package:geo_metric/shared/widgets/sheets/option_sheet.dart';
 import 'package:latlong2/latlong.dart';
 
+import '../../core/database/test_database.dart';
 import '../../shared/widgets/widget_tester_helper.dart';
 import 'fake_tiles.dart';
 
@@ -62,19 +65,22 @@ void main() {
   }) async {
     tester.setScreen(size);
     await tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.light,
-        builder: (context, page) => MediaQuery(
-          data: MediaQuery.of(context).copyWith(
-            textScaler: TextScaler.linear(textScale),
-            padding: safe,
-            viewPadding: safe,
-            disableAnimations: reduceMotion,
+      ProviderScope(
+        overrides: [
+          appDatabaseProvider.overrideWithValue(openMemoryDatabase()),
+        ],
+        child: MaterialApp(
+          theme: AppTheme.light,
+          builder: (context, page) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(
+              textScaler: TextScaler.linear(textScale),
+              padding: safe,
+              viewPadding: safe,
+              disableAnimations: reduceMotion,
+            ),
+            child: page!,
           ),
-          child: page!,
-        ),
-        home: ProviderScope(
-          child: AppShell(
+          home: AppShell(
             createTiles: createTiles,
             basemaps: basemaps,
             esriApiKey: key,
@@ -150,20 +156,44 @@ void main() {
       });
     }
 
-    for (final label in ['Bantuan']) {
-      testWidgets('$label memberi tahu belum tersedia', (tester) async {
-        await openHome(tester);
-        await tester.pumpAndSettle();
-        await tester.tap(find.bySemanticsLabel(label));
-        await tester.pumpAndSettle();
-        expect(find.text('$label belum tersedia'), findsOneWidget);
-        await tester.tap(find.text('Mengerti'));
-        await tester.pumpAndSettle();
-        // Tab aktif tidak berpindah ke halaman yang belum ada.
-        final nav = tester.widget<FloatingNavBar>(find.byType(FloatingNavBar));
-        expect(nav.selectedIndex, 0);
-      });
-    }
+    testWidgets('Bantuan menjelaskan alur, lalu bisa ditutup', (tester) async {
+      await openHome(tester);
+      await tester.pumpAndSettle();
+      await tester.tap(find.bySemanticsLabel('Bantuan'));
+      await tester.pumpAndSettle();
+      expect(find.byType(GuidePage), findsOneWidget);
+      expect(find.text('1. Foto setiap patok'), findsOneWidget);
+      expect(find.text('2. Jadikan bidang'), findsOneWidget);
+      expect(find.text('3. Kirim laporan'), findsOneWidget);
+      await tester.tap(find.bySemanticsLabel('Kembali'));
+      await tester.pumpAndSettle();
+      expect(find.byType(GuidePage), findsNothing);
+      final nav = tester.widget<FloatingNavBar>(find.byType(FloatingNavBar));
+      expect(nav.selectedIndex, 0);
+    });
+
+    testWidgets('Bantuan mengantar ke pilihan foto', (tester) async {
+      await openHome(tester);
+      await tester.pumpAndSettle();
+      await tester.tap(find.bySemanticsLabel('Bantuan'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Mulai foto patok'));
+      await tester.pumpAndSettle();
+      expect(find.byType(GuidePage), findsNothing);
+      expect(find.text('Posisi Saya (GPS)'), findsOneWidget);
+    });
+
+    testWidgets('Bantuan muat di layar kecil dengan teks besar', (
+      tester,
+    ) async {
+      await openHome(tester, size: const Size(320, 568), textScale: 2);
+      await tester.pumpAndSettle();
+      await tester.tap(find.bySemanticsLabel('Bantuan'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Bukan ukuran resmi'));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    });
 
     testWidgets('kartu Foto Geotag membuka pilihan letak', (tester) async {
       await openHome(tester);
