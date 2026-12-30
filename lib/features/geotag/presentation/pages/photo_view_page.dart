@@ -25,28 +25,31 @@ class PhotoViewPage extends StatelessWidget {
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: AppColors.navActive,
     body: Stack(
+      // Penuhi layar. Tanpa ini, foto mengecil seukuran tombol.
+      fit: StackFit.expand,
       children: [
-        Positioned.fill(
-          child: Semantics(
-            image: true,
-            label: 'Foto $name',
-            child: InteractiveViewer(
-              maxScale: _maxScale,
-              child: SavedPhotoImage(
-                fileName: fileName,
-                fit: BoxFit.contain,
-                // Cukup tajam saat diperbesar, tanpa melewati ukuran berkas.
-                decodeSide: MediaQuery.sizeOf(context).longestSide * 1.5,
-              ),
+        Semantics(
+          image: true,
+          label: 'Foto $name',
+          child: InteractiveViewer(
+            maxScale: _maxScale,
+            child: SavedPhotoImage(
+              fileName: fileName,
+              fit: BoxFit.contain,
+              // Cukup tajam saat diperbesar, tanpa melewati ukuran berkas.
+              decodeSide: MediaQuery.sizeOf(context).longestSide * 1.5,
             ),
           ),
         ),
         SafeArea(
           minimum: const EdgeInsets.all(AppSpacing.s16),
-          child: AppIconButton(
-            icon: AppIcons.altArrowLeftLinear,
-            semanticLabel: 'Kembali',
-            onPressed: () => Navigator.of(context).pop(),
+          child: Align(
+            alignment: Alignment.topLeft,
+            child: AppIconButton(
+              icon: AppIcons.altArrowLeftLinear,
+              semanticLabel: 'Kembali',
+              onPressed: () => Navigator.of(context).pop(),
+            ),
           ),
         ),
       ],

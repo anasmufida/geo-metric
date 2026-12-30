@@ -2,6 +2,10 @@
 enum PhotoFailure implements Exception {
   // Belum ada posisi GPS yang boleh dipakai.
   noPosition,
+  // Bidikan belum memenuhi syarat Estimasi Objek.
+  aimNotReady,
+  // HP bergerak atau sensornya berhenti selama memotret.
+  aimMoved,
   // Kamera gagal menghasilkan foto.
   captureFailed,
   // Berkas foto rusak atau bukan gambar.

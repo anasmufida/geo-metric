@@ -9,8 +9,10 @@ import 'package:geo_metric/features/geotag/domain/models/device_fix.dart';
 import 'package:geo_metric/features/geotag/domain/models/photo_failure.dart';
 import 'package:geo_metric/features/geotag/presentation/pages/photo_capture_page.dart';
 import 'package:geo_metric/features/geotag/presentation/providers/photo_capture_state.dart';
+import 'package:geo_metric/features/geotag/presentation/widgets/photo_pin.dart';
 import 'package:geo_metric/features/geotag/presentation/widgets/photo_tile.dart';
 import 'package:geo_metric/features/geotag/presentation/widgets/shutter_button.dart';
+import 'package:geo_metric/features/parcel/presentation/pages/photo_polygon_page.dart';
 
 import '../../core/database/test_database.dart';
 import '../../shared/widgets/widget_tester_helper.dart';
@@ -44,14 +46,14 @@ void main() {
     await shell.tapText('Foto Geotag');
     expect(shell.camera.opens, 0);
     expect(shell.location.calls, isEmpty);
-    // Estimasi Objek belum tersedia dan tidak membuka apa pun.
-    expect(find.text('Belum tersedia'), findsOneWidget);
-    await shell.tapText('Estimasi Objek');
-    expect(find.byType(PhotoCapturePage), findsNothing);
+    // Estimasi Objek disebut belum teruji sebelum dipilih.
+    expect(find.textContaining('Eksperimental'), findsOneWidget);
     await shell.tapText('Posisi Saya (GPS)');
     expect(find.byType(PhotoCapturePage), findsOneWidget);
     expect(shell.camera.active, 1);
     expect(shell.location.isWatching, isTrue);
+    // Foto GPS langsung tidak pernah menyalakan sensor arah.
+    expect(shell.sensor.calls, isEmpty);
     await shell.goBack();
     expect(shell.camera.active, 0);
     expect(shell.location.isWatching, isFalse);
@@ -420,6 +422,28 @@ void main() {
       expect(find.text('1 foto tersimpan'), findsOneWidget);
       expect(await count(shell.database, 'photo_points'), 1);
     });
+  });
+
+  testWidgets('tiga titik cukup untuk langsung membuat bidang', (tester) async {
+    final shell = PhotoShell(tester);
+    await shell.open();
+    await shell.openCamera();
+    const label = 'Buat Bidang dari titik foto';
+    for (final longitude in [110.35, 110.351, 110.352]) {
+      expect(find.text(label), findsNothing);
+      shell.location.send(shell.fix(longitude: longitude));
+      await tester.pumpAndSettle();
+      await shell.shoot();
+    }
+    await shell.tapText(label);
+    expect(find.byType(PhotoCapturePage), findsNothing);
+    expect(find.byType(PhotoPolygonPage), findsOneWidget);
+    // Ketiganya sudah terlihat dan belum ada yang dipilih sendiri.
+    expect(find.byType(PhotoPin), findsNWidgets(3));
+    // Kembali berakhir di Beranda, dan alur lain tetap bisa dibuka.
+    await shell.goBack();
+    await shell.tapText('Foto Geotag');
+    expect(find.text('Posisi Saya (GPS)'), findsOneWidget);
   });
 
   testWidgets('tombol galeri membuka daftar Titik Foto', (tester) async {

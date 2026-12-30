@@ -38,11 +38,13 @@ class GeotagModeSheet extends StatelessWidget {
             subtitle: 'Koordinat HP saat memotret',
             onTap: () => AppBottomSheet.close(context, PhotoMethod.direct),
           ),
-          // Tanpa aksi, karena letak benda belum bisa dihitung.
-          const AppListTile(
+          AppListTile(
             icon: AppIcons.targetBoldDuotone,
             title: 'Estimasi Objek',
-            subtitle: 'Belum tersedia',
+            subtitle: 'Perkiraan letak objek yang dibidik',
+            // Ketelitiannya belum diuji di lapangan.
+            meta: 'Eksperimental · perlu kompas',
+            onTap: () => AppBottomSheet.close(context, PhotoMethod.offset),
           ),
         ],
       ),

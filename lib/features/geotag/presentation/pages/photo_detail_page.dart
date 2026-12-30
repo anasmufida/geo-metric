@@ -19,8 +19,10 @@ import '../../../../shared/widgets/navigation/app_top_bar.dart';
 import '../../../../shared/widgets/sheets/confirm_sheet.dart';
 import '../../../../shared/widgets/sheets/name_sheet.dart';
 import '../../domain/models/photo_failure.dart';
+import '../../domain/models/photo_offset.dart';
 import '../../domain/models/photo_point.dart';
 import '../geotag_text.dart';
+import '../offset_text.dart';
 import '../providers/photo_providers.dart';
 import '../widgets/photo_image.dart';
 import '../widgets/photo_tile.dart';
@@ -93,7 +95,8 @@ class _PhotoDetailPageState extends ConsumerState<PhotoDetailPage> {
       title: 'Hapus titik foto?',
       description:
           'Foto dan datanya hilang dari HP ini dan tidak bisa dikembalikan. '
-          'Bidang tidak berubah.',
+          'Batas bidang tidak berubah, tetapi foto ini keluar dari '
+          'dokumentasinya.',
       confirmLabel: 'Hapus titik foto',
       isDestructive: true,
       child: PhotoTile(photo: photo),
@@ -244,14 +247,19 @@ class _PhotoDetailPageState extends ConsumerState<PhotoDetailPage> {
             rows: [
               ('Lintang', photo.position.latitude.toStringAsFixed(6)),
               ('Bujur', photo.position.longitude.toStringAsFixed(6)),
-              ('Akurasi', accuracyText(photo.accuracy)),
+              if (photo.offset == null)
+                ('Akurasi', accuracyText(photo.accuracy)),
               ('Sumber', photoMethodText(photo.method)),
               ('Difoto', dateText(photo.capturedAt)),
               ('Posisi diukur', lagText(photo.fixLag)),
             ],
           ),
+          if (photo.offset case final offset?) _offsetFacts(photo, offset),
           Text(
-            'Posisi HP saat memotret, bukan posisi objek.',
+            photo.offset == null
+                ? 'Posisi HP saat memotret, bukan posisi objek.'
+                : 'Estimasi posisi objek di tanah datar, belum diuji di '
+                      'lapangan. Galat bidikan menambah ketidakpastian GPS.',
             style: Theme.of(
               context,
             ).textTheme.bodySmall?.copyWith(color: AppColors.muted),
@@ -260,6 +268,22 @@ class _PhotoDetailPageState extends ConsumerState<PhotoDetailPage> {
       ),
     );
   }
+
+  // Menyusun cara letak objek diperkirakan, menurut catatan saat memotret.
+  Widget _offsetFacts(PhotoPoint photo, PhotoOffset offset) => FactsCard(
+    rows: [
+      ('Posisi perangkat', positionText(offset.device)),
+      ('Akurasi GPS perangkat', accuracyText(photo.accuracy)),
+      ('Jarak estimasi', distanceText(offset.distance)),
+      ('Arah', headingText(offset.trueHeading)),
+      (
+        'Tinggi dan sudut',
+        '${heightText(offset.height)} · ${angleText(-offset.depression)}',
+      ),
+      ('Kompas', compassQualityText(offset.quality)),
+      if (offset.hasWarning) ('Catatan', 'Diambil dengan peringatan'),
+    ],
+  );
 
   // Menyusun foto utuh. Menekannya membuka foto selebar layar.
   Widget _photo(PhotoPoint photo) => LayoutBuilder(

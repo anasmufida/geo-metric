@@ -1,6 +1,8 @@
+import '../../../../core/geospatial/models/geographic_coordinate.dart';
 import 'device_fix.dart';
 import 'photo_failure.dart';
 import 'photo_method.dart';
+import 'photo_offset.dart';
 
 // Data satu jepretan yang dikunci saat tombol ditekan.
 class NewPhoto {
@@ -9,7 +11,7 @@ class NewPhoto {
     required this.id,
     required this.fix,
     required DateTime capturedAt,
-    this.method = PhotoMethod.direct,
+    this.estimate,
   }) : capturedAt = capturedAt.toUtc();
 
   // Merapikan nama. Nama kosong ditolak, nama yang sama diperbolehkan.
@@ -28,8 +30,15 @@ class NewPhoto {
   // Waktu perintah memotret dikirim, dalam UTC.
   final DateTime capturedAt;
 
+  // Letak objek beserta cara menghitungnya. Null untuk posisi HP biasa.
+  final ({GeographicCoordinate target, PhotoOffset offset})? estimate;
+
   // Asal koordinat.
-  final PhotoMethod method;
+  PhotoMethod get method =>
+      estimate == null ? PhotoMethod.direct : PhotoMethod.offset;
+
+  // Letak yang dicatat: objek untuk estimasi, HP untuk selain itu.
+  GeographicCoordinate get position => estimate?.target ?? fix.position;
 }
 
 // Gambar akhir yang siap ditulis ke berkas.

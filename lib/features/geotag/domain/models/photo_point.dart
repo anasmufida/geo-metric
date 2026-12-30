@@ -1,6 +1,7 @@
 import '../../../../core/geospatial/models/geographic_coordinate.dart';
 import 'device_fix.dart';
 import 'photo_method.dart';
+import 'photo_offset.dart';
 
 // Satu titik foto yang tersimpan. Isi gambarnya tidak ikut dibaca.
 class PhotoPoint {
@@ -9,7 +10,7 @@ class PhotoPoint {
     required this.id,
     required this.number,
     required this.name,
-    required this.method,
+    required this.offset,
     required this.position,
     required this.accuracy,
     required this.fixSource,
@@ -31,13 +32,17 @@ class PhotoPoint {
   // Nama dari pengguna.
   final String name;
 
+  // Catatan estimasi. Null jika letaknya adalah posisi HP.
+  final PhotoOffset? offset;
+
   // Asal koordinat.
-  final PhotoMethod method;
+  PhotoMethod get method =>
+      offset == null ? PhotoMethod.direct : PhotoMethod.offset;
 
   // Letak titik dalam WGS84, tanpa pembulatan.
   final GeographicCoordinate position;
 
-  // Akurasi mendatar dalam meter.
+  // Akurasi mendatar posisi HP dalam meter. Bukan ketelitian objek.
   final double accuracy;
 
   // Cara posisi diminta dari HP.

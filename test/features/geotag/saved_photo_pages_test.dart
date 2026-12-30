@@ -107,7 +107,11 @@ void main() {
       }
       await shell.tapLabel('Foto Titik foto 1');
       expect(find.byType(PhotoViewPage), findsOneWidget);
-      expect(find.byType(InteractiveViewer), findsOneWidget);
+      // Foto memenuhi layar.
+      expect(
+        tester.getSize(find.byType(InteractiveViewer)),
+        const Size(390, 844),
+      );
       await shell.goBack();
       expect(find.byType(PhotoDetailPage), findsOneWidget);
     });

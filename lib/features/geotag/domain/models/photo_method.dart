@@ -1,7 +1,9 @@
 // Asal koordinat sebuah titik foto.
 enum PhotoMethod {
   // Koordinat adalah posisi HP saat memotret, bukan posisi benda di foto.
-  direct('direct');
+  direct('direct'),
+  // Koordinat adalah perkiraan letak benda, dihitung dari arah bidik HP.
+  offset('offset');
 
   // Kode wajib dikirim.
   const PhotoMethod(this.code);

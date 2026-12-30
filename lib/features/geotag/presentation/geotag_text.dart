@@ -8,6 +8,7 @@ import '../../../core/text/date_text.dart';
 import '../domain/models/new_photo.dart';
 import '../domain/models/photo_failure.dart';
 import '../domain/models/photo_method.dart';
+import 'offset_text.dart';
 
 // Tulisan lintang dan bujur dengan enam angka desimal.
 String positionText(GeographicCoordinate position) =>
@@ -30,17 +31,36 @@ String? gridText(GeographicCoordinate position) {
 // Nama asal koordinat.
 String photoMethodText(PhotoMethod method) => switch (method) {
   PhotoMethod.direct => 'GPS langsung',
+  PhotoMethod.offset => 'Estimasi objek',
 };
 
 // Baris yang dicetak ke foto. Isinya sama dengan data yang disimpan.
 List<StampLine> stampLines(NewPhoto photo) => [
-  (
-    text:
-        '${photoMethodText(photo.method)}   ${accuracyText(photo.fix.accuracy)}',
-    style: StampStyle.status,
-  ),
-  (text: positionText(photo.fix.position), style: StampStyle.main),
-  if (gridText(photo.fix.position) case final grid?)
+  if (photo.estimate?.offset case final offset?) ...[
+    // Koordinatnya disebut estimasi sebelum angkanya terbaca.
+    (text: 'ESTIMASI OBJEK', style: StampStyle.status),
+    (text: positionText(photo.position), style: StampStyle.main),
+    (
+      text:
+          '${headingText(offset.trueHeading)}   '
+          '${distanceText(offset.distance)} dari HP',
+      style: StampStyle.detail,
+    ),
+    // Akurasi GPS milik HP, jadi tidak ditulis di samping koordinat objek.
+    (
+      text: 'GPS perangkat ${accuracyText(photo.fix.accuracy)}',
+      style: StampStyle.detail,
+    ),
+  ] else ...[
+    (
+      text:
+          '${photoMethodText(photo.method)}   '
+          '${accuracyText(photo.fix.accuracy)}',
+      style: StampStyle.status,
+    ),
+    (text: positionText(photo.position), style: StampStyle.main),
+  ],
+  if (gridText(photo.position) case final grid?)
     (text: grid, style: StampStyle.detail),
   (text: zonedDateText(photo.capturedAt), style: StampStyle.detail),
 ];
@@ -70,6 +90,11 @@ List<StampLine> stampLines(NewPhoto photo) => [
 String photoFailureText(PhotoFailure failure) => switch (failure) {
   PhotoFailure.noPosition =>
     'Posisi GPS belum siap. Tunggu sebentar, lalu coba lagi.',
+  PhotoFailure.aimNotReady =>
+    'Bidikan belum siap. Ikuti petunjuk di layar, lalu coba lagi.',
+  PhotoFailure.aimMoved =>
+    'HP bergerak saat memotret, jadi foto tidak disimpan. '
+        'Tahan HP, lalu ulangi.',
   PhotoFailure.captureFailed => 'Foto gagal diambil. Coba lagi.',
   PhotoFailure.invalidImage => 'Foto tidak bisa diolah. Ambil ulang.',
   PhotoFailure.emptyName => 'Isi nama titik foto dulu.',

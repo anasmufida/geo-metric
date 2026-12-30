@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 
 import '../../../../core/constants/app_icons.dart';
@@ -13,6 +15,7 @@ class PhotoPin extends StatelessWidget {
     required this.label,
     required this.badge,
     this.color = AppColors.success,
+    this.isEstimate = false,
     this.isSelected,
     this.onTap,
   });
@@ -25,6 +28,9 @@ class PhotoPin extends StatelessWidget {
 
   // Warna garis, ikon, dan latar tulisan pojok.
   final Color color;
+
+  // Tanda letaknya perkiraan. Bentuknya menjadi belah ketupat.
+  final bool isEstimate;
 
   // Tanda sudah dipilih. Null jika penanda ini bukan pilihan.
   final bool? isSelected;
@@ -52,26 +58,48 @@ class PhotoPin extends StatelessWidget {
       child: Stack(
         alignment: Alignment.center,
         children: [
-          Container(
-            width: boxSize,
-            height: boxSize,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: AppColors.paper,
-              border: Border.all(color: color, width: 2),
-              borderRadius: BorderRadius.circular(AppRadius.thumbnail),
-            ),
-            child: AppIcon(
-              icon: AppIcons.cameraLinear,
-              size: AppSizes.iconSmall,
-              color: color,
-            ),
+          if (isEstimate) _diamond() else _box(),
+          AppIcon(
+            icon: isEstimate ? AppIcons.targetLinear : AppIcons.cameraLinear,
+            size: AppSizes.iconSmall,
+            color: color,
           ),
           Positioned(top: 0, right: 0, child: _badge(context)),
         ],
       ),
     ),
   );
+
+  // Latar titik GPS langsung.
+  Widget _box() => Container(
+    width: boxSize,
+    height: boxSize,
+    decoration: BoxDecoration(
+      color: AppColors.paper,
+      border: Border.all(color: color, width: 2),
+      borderRadius: BorderRadius.circular(AppRadius.thumbnail),
+    ),
+  );
+
+  // Latar titik estimasi, supaya bedanya tidak hanya dari warna.
+  Widget _diamond() => Transform.rotate(
+    angle: pi / 4,
+    child: Container(
+      width: _diamondSide,
+      height: _diamondSide,
+      decoration: BoxDecoration(
+        color: AppColors.paper,
+        border: Border.all(color: color, width: 2),
+        borderRadius: BorderRadius.circular(_diamondRadius),
+      ),
+    ),
+  );
+
+  // Sisi belah ketupat. Diagonalnya sedikit lebih lebar dari kotak.
+  static const _diamondSide = 28.0;
+
+  // Kelengkungan sudut belah ketupat.
+  static const _diamondRadius = 6.0;
 
   // Tulisan pojok. Melebar untuk angka panjang.
   Widget _badge(BuildContext context) => Container(
@@ -80,7 +108,8 @@ class PhotoPin extends StatelessWidget {
     alignment: Alignment.center,
     padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s4),
     decoration: BoxDecoration(
-      color: color,
+      // Oranye terlalu terang untuk angka putih yang kecil.
+      color: color == AppColors.accent ? AppColors.ink : color,
       borderRadius: BorderRadius.circular(AppRadius.pill),
     ),
     child: Text(

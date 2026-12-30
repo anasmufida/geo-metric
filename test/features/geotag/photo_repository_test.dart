@@ -53,6 +53,62 @@ void main() {
       expect(storage.namesIn(PhotoPlace.staged), isEmpty);
     });
 
+    test('catatan estimasi kembali persis sama', () async {
+      final photo = newEstimate(1, headingError: 7.5);
+      final saved = await repository.save(photo, sampleImage);
+      final expected = photo.estimate!;
+      final offset = saved.offset!;
+      expect(saved.method, PhotoMethod.offset);
+      // Letak titik adalah objek, sedangkan akurasinya milik HP.
+      expect(saved.position, expected.target);
+      expect(offset.device, photo.fix.position);
+      expect(saved.accuracy, 3.4);
+      expect(
+        (
+          offset.height,
+          offset.depression,
+          offset.distance,
+          offset.magneticHeading,
+          offset.declination,
+          offset.trueHeading,
+          offset.convergence,
+          offset.gridHeading,
+          offset.zone,
+          offset.quality,
+          offset.headingError,
+          offset.aimedAt,
+          offset.hasWarning,
+          offset.version,
+        ),
+        (
+          expected.offset.height,
+          expected.offset.depression,
+          expected.offset.distance,
+          expected.offset.magneticHeading,
+          expected.offset.declination,
+          expected.offset.trueHeading,
+          expected.offset.convergence,
+          expected.offset.gridHeading,
+          expected.offset.zone,
+          expected.offset.quality,
+          7.5,
+          expected.offset.aimedAt,
+          false,
+          expected.offset.version,
+        ),
+      );
+      // Mengganti nama tidak menyentuh catatan perhitungan.
+      await repository.rename(saved.id, 'Patok');
+      final renamed = (await repository.watchAll().first).single;
+      expect(renamed.offset!.distance, offset.distance);
+      expect(renamed.position, saved.position);
+    });
+
+    test('foto langsung tidak punya catatan estimasi', () async {
+      final saved = await repository.save(newPhoto(1), sampleImage);
+      expect(saved.offset, isNull);
+    });
+
     test('mengulang identitas yang sama tidak menggandakan titik', () async {
       final first = await repository.save(newPhoto(1), sampleImage);
       final again = await repository.save(newPhoto(1), sampleImage);
@@ -325,6 +381,35 @@ void main() {
     final photo = (await reopened.watchAll().first).single;
     final path = await reopened.locate(photo.fileName);
     expect(File(path!).readAsBytesSync(), sampleImage.bytes);
+  });
+
+  group('aturan tabel estimasi', () {
+    for (final change in [
+      "method = 'direct'",
+      'device_latitude = NULL',
+      'distance_m = 0',
+      'lens_height_m = -1',
+      'depression_deg = 90',
+      'true_heading_deg = 360',
+      'offset_epsg = 23829',
+      "compass_quality = 'unreliable'",
+      'aimed_at = NULL',
+      "offset_status = 'invalid'",
+      'offset_version = NULL',
+    ]) {
+      test('$change ditolak', () async {
+        await repository.save(newEstimate(1), sampleImage);
+        await expectLater(
+          database.customStatement('UPDATE photo_points SET $change'),
+          throwsA(anything),
+        );
+      });
+    }
+
+    test('galat arah boleh kosong', () async {
+      final saved = await repository.save(newEstimate(1), sampleImage);
+      expect(saved.offset!.headingError, isNull);
+    });
   });
 
   group('aturan tabel', () {

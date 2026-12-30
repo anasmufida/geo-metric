@@ -54,6 +54,7 @@ class PhotoCaptureState {
     this.step = CaptureStep.idle,
     this.failure,
     this.savedCount = 0,
+    this.lastSavedId,
   });
 
   // Keadaan kamera.
@@ -68,6 +69,9 @@ class PhotoCaptureState {
   // Jumlah foto yang sudah pasti tersimpan di sesi ini.
   final int savedCount;
 
+  // Identitas foto terakhir yang tersimpan di sesi ini. Null jika belum ada.
+  final String? lastSavedId;
+
   // Tanda foto sedang dikerjakan, jadi layar belum boleh ditutup.
   bool get isBusy => switch (step) {
     CaptureStep.idle || CaptureStep.unsaved => false,
@@ -80,6 +84,7 @@ class PhotoCaptureState {
     step: step,
     failure: failure,
     savedCount: savedCount,
+    lastSavedId: lastSavedId,
   );
 
   // Keadaan yang sama dengan tahap berbeda. Kegagalan lama dihapus.
@@ -87,10 +92,12 @@ class PhotoCaptureState {
     CaptureStep step, {
     PhotoFailure? failure,
     int? savedCount,
+    String? lastSavedId,
   }) => PhotoCaptureState(
     camera: camera,
     step: step,
     failure: failure,
     savedCount: savedCount ?? this.savedCount,
+    lastSavedId: lastSavedId ?? this.lastSavedId,
   );
 }

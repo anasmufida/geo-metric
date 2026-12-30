@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 
+import '../../../../core/theme/app_colors.dart';
+import '../../domain/models/photo_method.dart';
 import '../../domain/models/photo_point.dart';
 import 'photo_pin.dart';
 
@@ -24,6 +26,10 @@ class PhotoPinLayer extends StatelessWidget {
   // Aksi saat penanda ditekan, dengan identitasnya.
   final ValueChanged<String> onSelect;
 
+  // Tanda letaknya perkiraan, bukan posisi HP.
+  static bool _isEstimate(PhotoPoint photo) =>
+      photo.method == PhotoMethod.offset;
+
   // Menyusun semua penanda. Yang terbaru digambar paling atas.
   @override
   Widget build(BuildContext context) => MarkerLayer(
@@ -35,7 +41,13 @@ class PhotoPinLayer extends StatelessWidget {
           width: PhotoPin.touchSize,
           height: PhotoPin.touchSize,
           child: PhotoPin(
-            label: '${photo.name}, penanda nomor ${photo.number}',
+            label: [
+              photo.name,
+              if (_isEstimate(photo)) 'estimasi posisi objek',
+              'penanda nomor ${photo.number}',
+            ].join(', '),
+            isEstimate: _isEstimate(photo),
+            color: _isEstimate(photo) ? AppColors.accent : AppColors.success,
             badge: '${photo.number}',
             onTap: () => onSelect(photo.id),
           ),

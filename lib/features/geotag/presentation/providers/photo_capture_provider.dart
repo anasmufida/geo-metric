@@ -10,8 +10,10 @@ import '../../../../core/providers/infrastructure_providers.dart';
 import '../../domain/models/new_photo.dart';
 import '../../domain/models/photo_failure.dart';
 import '../../domain/models/photo_id.dart';
+import '../../domain/models/photo_method.dart';
 import '../../domain/repositories/photo_repository.dart';
 import '../geotag_text.dart';
+import 'aim_provider.dart';
 import 'geotag_location_provider.dart';
 import 'photo_capture_state.dart';
 import 'photo_providers.dart';
@@ -32,6 +34,10 @@ class PhotoCapture extends Notifier<PhotoCaptureState> {
   late PhotoStamper _stamper;
   late PhotoRepository _repository;
   late GeotagLocation _location;
+  late Aim _aim;
+
+  // Letak yang dicatat oleh sesi ini.
+  var _method = PhotoMethod.direct;
 
   // Nomor pembukaan kamera. Hasil dari nomor lama langsung ditutup.
   var _opening = 0;
@@ -56,6 +62,11 @@ class PhotoCapture extends Notifier<PhotoCaptureState> {
     _stamper = ref.read(photoStamperProvider);
     _repository = ref.read(photoRepositoryProvider);
     _location = ref.watch(geotagLocationProvider.notifier);
+    _aim = ref.watch(aimProvider.notifier);
+    // Kamera tidak dibiarkan menyala jika arahnya tidak bisa dibaca lagi.
+    ref.listen(aimProvider.select((aim) => aim.failure), (_, failure) {
+      if (failure != null) unawaited(pause());
+    });
     ref.onDispose(() {
       _isDisposed = true;
       unawaited(_closeCamera());
@@ -66,9 +77,18 @@ class PhotoCapture extends Notifier<PhotoCaptureState> {
   }
 
   // Menyalakan GPS lalu kamera. Dialog izinnya tampil bergantian.
-  Future<void> open({bool mayAsk = true}) async {
+  // Tanpa method, letak yang dicatat sama dengan sebelumnya.
+  Future<void> open({bool mayAsk = true, PhotoMethod? method}) async {
     final opening = ++_opening;
+    _method = method ?? _method;
     state = state.withCamera(const CameraOpening());
+    if (_method == PhotoMethod.offset) {
+      // Sensor diperiksa lebih dulu, sebelum meminta izin apa pun.
+      final isReady = await _aim.start();
+      if (!isReady || !_isCurrent(opening)) return;
+    } else {
+      _aim.stop();
+    }
     await _location.start(mayAsk: mayAsk);
     if (!_isCurrent(opening)) return;
     await _closeCamera();
@@ -92,6 +112,8 @@ class PhotoCapture extends Notifier<PhotoCaptureState> {
   Future<void> pause() async {
     _opening++;
     _location.stop();
+    // Alasan sensor gagal tetap ditampilkan.
+    if (ref.read(aimProvider).failure == null) _aim.stop();
     // Pesan izin ditahan, supaya dialognya tidak muncul lagi tanpa diminta.
     if (!_isDenied) state = state.withCamera(const CameraClosed());
     await _closeCamera();
@@ -129,11 +151,21 @@ class PhotoCapture extends Notifier<PhotoCaptureState> {
     final camera = state.camera;
     if (state.step != CaptureStep.idle || camera is! CameraReady) return;
     // Posisi dikunci sebelum memotret, jadi foto tanpa posisi tidak pernah ada.
+    // Arah, sudut, tinggi, dan hasil hitungnya dikunci pada saat yang sama.
+    final isOffset = _method == PhotoMethod.offset;
+    final aimed = isOffset ? _aim.freeze() : null;
     final fix = _location.lock();
     if (fix == null) {
       state = state.withStep(
         CaptureStep.idle,
         failure: PhotoFailure.noPosition,
+      );
+      return;
+    }
+    if (aimed != null && !aimed.canCapture) {
+      state = state.withStep(
+        CaptureStep.idle,
+        failure: PhotoFailure.aimNotReady,
       );
       return;
     }
@@ -145,11 +177,23 @@ class PhotoCapture extends Notifier<PhotoCaptureState> {
       _update(CaptureStep.idle, failure: PhotoFailure.captureFailed);
       return;
     }
+    final offset = aimed?.offset;
+    // Foto yang bidikannya bergeser dibuang, bukan dihitung ulang.
+    if (offset != null &&
+        (_isDisposed ||
+            !_aim.heldStill(offset, requestedAt: image.requestedAt))) {
+      _update(CaptureStep.idle, failure: PhotoFailure.aimMoved);
+      await _source.discard(image);
+      return;
+    }
     _pending = (
       photo: NewPhoto(
         id: newPhotoId(),
         fix: fix,
         capturedAt: image.requestedAt,
+        estimate: offset == null
+            ? null
+            : (target: aimed!.target!, offset: offset),
       ),
       image: image,
     );
@@ -201,6 +245,7 @@ class PhotoCapture extends Notifier<PhotoCaptureState> {
       state = state.withStep(
         CaptureStep.idle,
         savedCount: state.savedCount + 1,
+        lastSavedId: pending.photo.id,
       );
     }
     await _discard(pending);
@@ -232,6 +277,7 @@ class PhotoCapture extends Notifier<PhotoCaptureState> {
   // Mencatat kegagalan kamera. GPS tidak dibiarkan menyala tanpa kamera.
   void _fail(CameraFailure failure) {
     _location.stop();
+    _aim.stop();
     state = state.withCamera(CameraFailed(failure));
   }
 
