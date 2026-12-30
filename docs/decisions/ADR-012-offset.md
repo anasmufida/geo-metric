@@ -1,6 +1,8 @@
 # ADR-012: Offset trigonometri dengan batas sudut
 
-**Status:** Pending Validation. Bahan diskusi, belum disetujui dan belum diterapkan.
+**Status:** Pending Validation. Belum disetujui.
+
+**Catatan Phase 11:** sebagai keputusan implementasi sementara, alternatif 2 diterapkan: sudut 8,5° sampai 80° dan jarak paling jauh 10 m, dengan peringatan di bawah 15° dan di atas 5 m. Arahnya dikoreksi dengan deklinasi dan konvergensi. Sensor Android memakai utara magnetik. Validasi lapangan belum dilakukan. Lihat [Estimasi Objek](../offset-geotagging.md).
 
 ## Permasalahan
 

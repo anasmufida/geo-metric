@@ -2,7 +2,9 @@
 
 **Status:** Proposed. Belum disetujui.
 
-**Catatan implementasi, 29 Desember 2026:** Kode Phase 04 hanya menghitung centroid luas. Titik pengganti dan pilihan untuk QR **belum** dibuat. Lihat [Mesin hitung spasial](../spatial-engine.md).
+**Catatan implementasi, 29 Desember 2026:** Kode Phase 04 hanya menghitung centroid luas. Titik pengganti dan pilihan untuk QR belum dibuat di tahap itu. Lihat [Mesin hitung spasial](../spatial-engine.md).
+
+**Catatan implementasi, 30 Desember 2026:** Phase 10 memakai alternatif 3 sebagai keputusan implementasi sementara. Laporan memberi catatan setiap kali titik pengganti dipakai. Statusnya tetap Proposed. Lihat [Laporan](../report-generation-and-export.md#titik-pengganti-untuk-bidang-cekung).
 
 ## Permasalahan
 

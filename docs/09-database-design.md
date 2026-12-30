@@ -1,6 +1,8 @@
 # Rancangan database
 
-Dokumen ini adalah **rancangan awal** dan bahan belajar. Tiga tabelnya sudah berjalan dengan Drift: `parcels` dan `parcel_vertices` sejak Phase 06, `photo_points` sejak Phase 07. Asal sudut (`source` dan `photo_id` di rancangan ini) berjalan sejak Phase 08 sebagai `source_type` dan `source_photo_id`. Tabel `parcel_photos` masih rencana. Bentuk yang benar-benar dipakai ada di [Database lokal](local-database.md). Jika berbeda, dokumen itu yang benar.
+Dokumen ini adalah **rancangan awal** dan bahan belajar. Tiga tabelnya sudah berjalan dengan Drift: `parcels` dan `parcel_vertices` sejak Phase 06, `photo_points` sejak Phase 07. Asal sudut (`source` dan `photo_id` di rancangan ini) berjalan sejak Phase 08 sebagai `source_type` dan `source_photo_id`. Tabel `parcel_photos` berjalan sejak Phase 09. Akurasi dan waktu foto asal disalin ke sudut sejak Phase 10. Bentuk yang benar-benar dipakai ada di [Database lokal](local-database.md). Jika berbeda, dokumen itu yang benar.
+
+> Skema yang berjalan sekarang versi 6, termasuk catatan [Estimasi Objek](offset-geotagging.md#database-versi-6).
 
 ## Bagian A. Materi belajar
 

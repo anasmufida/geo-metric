@@ -11,6 +11,8 @@ Dokumen ini menjelaskan kode di `lib/core/geospatial/`: dari koordinat GPS sampa
 | Akurasi di lapangan | **Pending Verification** |
 | ADR-005, 006, 007, 009, 010 | Belum Accepted, menunggu keputusan Anda |
 
+> Letak objek dan konvergensi memakai mesin ini tanpa mengubah rumus lama, lihat [Estimasi Objek](offset-geotagging.md).
+
 ## Bagian A. Gambaran
 
 ### Tujuan dan batas
@@ -47,6 +49,7 @@ flowchart LR
 | `geometry/simple_polygon.dart` | Validasi dan bidang yang sudah sah |
 | `geometry/point_in_polygon.dart` | Letak titik |
 | `geometry/polygon_centroid.dart` | Titik berat |
+| `geometry/interior_point.dart` | Titik pengganti yang pasti di dalam, sejak Phase 10. Penjelasannya di [Laporan](report-generation-and-export.md#titik-pengganti-untuk-bidang-cekung) |
 
 `LocationFix.coordinate` mengubah posisi HP menjadi `GeographicCoordinate`. Arahnya dari lokasi ke rumus, sehingga rumus tidak mengenal `geolocator`.
 
@@ -351,6 +354,8 @@ if (isLeft == isRising) isInside = !isInside;
 Contoh: (60,40) `inside`, (130,40) `outside`, (120,40) `boundary`. Titik (60,50) di cekungan bentuk C memberi `outside`.
 
 Foto di batas bidang sengaja **tidak** digabung ke dalam atau luar. Itu aturan bisnis di [ADR-009](decisions/ADR-009-aturan-batas.md). Untuk memilih foto, titik foto diproyeksikan ke `polygon.zone` dengan `Tm3Transformer.project`, lalu diperiksa dengan `locatePoint`.
+
+Sejak Phase 09, `DocumentationScan` memakainya untuk mencari foto dokumentasi. Hitungan manual, contoh bidang cekung, dan alasan tidak memakai bounding box ada di [Tempel ke foto dan foto dokumentasi](photo-management-and-association.md#titik-di-dalam-bidang). Rumus dan toleransinya tidak diubah.
 
 ### 8. Titik berat
 

@@ -4,6 +4,8 @@ Dokumen ini menjelaskan letak berkas foto dan cara menjaganya tetap cocok dengan
 
 **Phase 07, 29 Desember 2026**
 
+> Sejak Phase 11, foto [Estimasi Objek](offset-geotagging.md) memakai jalur penyimpanan yang sama. Tidak ada tempat simpan kedua.
+
 ## Letak
 
 ```text
@@ -36,7 +38,7 @@ flowchart LR
   B -- gagal --> D["Kembalikan ke photos"]
 ```
 
-Langkah `DELETE` juga mengosongkan rujukan di sudut bidang yang memakai foto itu. Koordinat, luas, dan keliling bidang tidak berubah.
+Langkah `DELETE` juga mengosongkan rujukan di sudut bidang yang memakai foto itu, dan melepasnya dari dokumentasi semua bidang. Koordinat, luas, dan keliling bidang tidak berubah.
 
 SQLite tidak bisa membatalkan perubahan berkas. Urutan ini memastikan data tidak pernah menunjuk berkas yang belum selesai ditulis.
 
@@ -45,7 +47,7 @@ SQLite tidak bisa membatalkan perubahan berkas. Urutan ini memastikan data tidak
 | Menulis atau memindah berkas | Potongan dihapus, tidak ada data |
 | Menulis data | Berkas dihapus, setelah dipastikan datanya memang tidak ada |
 | Memindah ke `trash` | Tidak ada yang berubah |
-| Menghapus data | Berkas dikembalikan |
+| Menghapus data | Berkas, tautan dokumentasi, dan rujukan sudut kembali seperti semula |
 | Membuang dari `trash` | Titik sudah terhapus, berkas dirapikan nanti |
 
 ## Setelah aplikasi berhenti mendadak

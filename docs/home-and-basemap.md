@@ -21,7 +21,7 @@ Dokumen ini menjelaskan halaman Beranda dan peta dasar yang sudah ada di kode. D
 | `lib/core/map/widgets/geo_map.dart`, `lib/core/map/map_load.dart` | Peta bersama dan tahap pemuatannya, sejak Phase 03 |
 | `lib/shared/widgets/map/map_footer.dart` | Pesan pemuatan dan kredit |
 | `lib/shared/widgets/sheets/option_sheet.dart` | Sheet pilihan, dipakai untuk peta dasar |
-| `lib/shared/widgets/sheets/unavailable_sheet.dart` | Pesan fitur belum tersedia |
+| `lib/features/home/presentation/pages/guide_page.dart` | Halaman Bantuan: tujuan aplikasi, tiga langkah, dan keadaan lain |
 | `lib/features/home/presentation/pages/home_page.dart` | Susunan halaman |
 | `.../widgets/home_header.dart` | Logo, nama aplikasi, tombol bantuan |
 | `.../widgets/home_map_preview.dart` | Bingkai peta, tombol lokasi, tombol ganti peta |
@@ -163,9 +163,25 @@ Kredit Esri memakai teks dari metadata World Imagery. Esri juga menyediakan daft
 | Penanda "Lokasi saya ± 3 m" selalu ada | Muncul setelah posisi didapat, dengan akurasi sebenarnya | Nilai palsu menyesatkan |
 | Peta contoh Bundaran HI | Pontianak | Titik awal yang disepakati sementara |
 | Tinggi peta 488 | Mengikuti layar | Ukuran HP berbeda-beda |
-| 02.08: baris "Citra satelit tidak muncul?" | Tidak ada | Halaman bantuannya belum dibuat |
+| 02.08: baris "Citra satelit tidak muncul?" | Tidak ada | Pesan kegagalan peta sudah menjelaskan masalahnya. Bantuan ada di Beranda |
 | 02.08: pilihan Satelit dan Jalan, Satelit terpilih | Hanya Jalan | Esri ditunda |
 | 02.08: tulisan pilihan 12 | 14 | Mudah dibaca dan ditekan |
+
+## Data tersimpan dan Bantuan
+
+Ditambahkan 30 Desember 2026.
+
+| Hal | Perilaku |
+|---|---|
+| Bidang dan titik foto | Tampil di peta Beranda. Menekannya membuka Detail |
+| Foto yang sudah menjadi sudut bidang | Tidak digambar di Beranda, supaya nama bidang tidak tertutup. Di Peta tetap tampil |
+| Letak awal peta | Diarahkan ke data tersimpan sekali saja. Peta yang sudah digeser tidak dipindahkan |
+| Tombol mata di halaman Peta | Ikut menyembunyikan titik foto di Beranda |
+| Bantuan | Menjelaskan urutan Foto patok, Jadikan bidang, Kirim laporan. Tombolnya membuka pilihan foto |
+
+Alurnya diuji di emulator Android: Bantuan, tiga foto, Buat Bidang, simpan, Beranda, laporan, dan foto penuh. Di simulator iOS baru Beranda kosong dan Bantuan yang diperiksa.
+
+Beranda membaca database sejak aplikasi dibuka. Jika pembacaannya gagal, peta tetap tampil tanpa data, dan pesan kesalahannya ada di Peta dan Riwayat.
 
 ## Pengujian
 

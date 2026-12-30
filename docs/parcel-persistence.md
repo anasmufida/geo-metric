@@ -8,6 +8,7 @@ Dokumen ini menjelaskan apa yang terjadi dari tombol **Simpan bidang** sampai bi
 |---|---|
 | Simpan, Riwayat, Detail, Peta, ubah nama, hapus | **Completed**, diuji di emulator Android dan simulator iOS |
 | Bidang dari titik foto | **Completed di Phase 08**, lihat [Bidang dari titik foto](photo-polygon-digitization.md) |
+| Foto dokumentasi di Detail | **Completed di Phase 09**, lihat [Tempel ke foto dan foto dokumentasi](photo-management-and-association.md) |
 | HP fisik, VoiceOver, TalkBack, keyboard layar iOS | **Pending Verification** |
 
 ## Bagian A. Alur
@@ -23,7 +24,7 @@ sequenceDiagram
   P->>S: isi nama, Simpan bidang
   S->>S: periksa nama, kunci tombol
   S->>R: save(NewParcel)
-  R->>D: BEGIN, bidang, semua sudut
+  R->>D: BEGIN, bidang, semua sudut, foto pilihan
   alt berhasil
     D-->>R: COMMIT
     R-->>S: selesai
@@ -44,7 +45,8 @@ sequenceDiagram
 | Aksi | Yang berubah | Yang tidak berubah |
 |---|---|---|
 | Ubah nama | `name`, `updated_at` | Sudut, luas, keliling, waktu dibuat |
-| Hapus | Bidang dan sudutnya hilang | Bidang lain dan semua titik foto |
+| Tambah atau lepas foto | Baris `parcel_photos` | Bidang, `updated_at`, titik foto, dan berkasnya |
+| Hapus | Bidang, sudut, dan tautan fotonya hilang | Bidang lain dan semua titik foto |
 
 Riwayat, Detail, dan Peta membaca aliran data yang sama. Tidak ada tombol muat ulang.
 
@@ -94,7 +96,7 @@ File Figma tidak diubah.
 | Node | Layar | Di kode | Perbedaan dan alasan |
 |---|---|---|---|
 | `28:49481`, `28:49978` | 13.09, 14.05 Simpan | `ParcelNameSheet` | - |
-| `28:52044`, `28:50024` | 17.04, 14.06 Detail | `ParcelDetailPage`, `ParcelDetailPanel` | Menampilkan asal setiap titik. Tanpa foto dokumentasi, ekspor, dan laporan |
+| `28:52044`, `28:50024` | 17.04, 14.06 Detail | `ParcelDetailPage`, `ParcelDetailPanel` | Menampilkan asal setiap titik dan foto dokumentasi. Tombol laporan dan ekspor ada sejak Phase 10, lihat [Laporan](report-generation-and-export.md) |
 | `28:52327` | 17.08 Ubah nama | `ParcelNameSheet` | - |
 | `28:53067` | 18.10 Hapus satu bidang | `ConfirmSheet` | - |
 | `28:52685` | 18.02 Riwayat, Bidang | `HistoryPage` | Tanpa peta di atas daftar, supaya daftar punya ruang dan tidak ada peta kedua |

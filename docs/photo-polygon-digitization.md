@@ -9,8 +9,10 @@ Dokumen ini menjelaskan cara titik foto dipilih menjadi batas bidang, dan mengap
 | Memilih, melepas, mengurungkan, mengukur, meninjau, menyimpan | **Completed**, diuji di emulator Android dan simulator iOS dengan titik foto buatan |
 | Asal setiap sudut, skema versi 3 | **Completed** |
 | Foto dari kamera sungguhan di HP fisik, VoiceOver, TalkBack | **Pending** |
-| Menautkan foto dokumentasi ke bidang | Belum dibuat |
+| Menautkan foto dokumentasi ke bidang | **Completed di Phase 09**, lihat [Tempel ke foto dan foto dokumentasi](photo-management-and-association.md) |
 | ADR-008, 009, 016 | Belum Accepted. Kode memakai keputusan implementasi sementara |
+
+> Sejak Phase 11, titik foto bisa berupa [Estimasi Objek](offset-geotagging.md). Sudutnya memakai letak objek, dan caranya disalin supaya tetap dikenali setelah fotonya dihapus.
 
 ## Bagian A. Fitur
 
@@ -70,7 +72,7 @@ File Figma tidak diubah.
 | `28:47300` sampai `28:47422` | 09.07–09.09 Melepas, urungkan | Halaman yang sama | - |
 | `28:56010` | 09.10 Bersilangan | `StatusBanner` | Pesan di panel, bukan sheet, supaya peta tetap terlihat |
 | `28:51429` | 16.06 Simpan | `ParcelNameSheet` | - |
-| `28:51834` | 17.01 Detail | `ParcelDetailPanel`, `ParcelSources` | Tanpa foto dokumentasi dan ekspor. Fiturnya belum ada |
+| `28:51834` | 17.01 Detail | `ParcelDetailPanel`, `ParcelSources` | Foto dokumentasi ditambahkan di Phase 09, ekspor di Phase 10 |
 | `28:45630` | 06.01 Detail titik foto | `PhotoDetailPage` | - |
 | - | 0–2 foto, memuat, gagal, pin bertumpuk | `PhotoPolygonPage`, `PhotoChoiceSheet` | Figma tidak punya layarnya |
 
@@ -109,11 +111,11 @@ Gambar Manual dan Dari Titik Foto memakai `PolygonDraft`, `DraftCheck`, `ReviewP
 | `photo` | NULL | Disalin dari titik foto yang sudah dihapus |
 | `manual` | Terisi | Ditolak oleh `CHECK` |
 
-Satu bidang hanya memakai satu cara, dan satu foto paling banyak dipakai sekali per bidang.
+Bidang Dari Titik Foto hanya boleh berisi sudut dari foto. Sejak Phase 09, bidang Gambar Manual boleh mencampur keduanya. Satu foto paling banyak dipakai sekali per bidang.
 
 ## Bagian C. Pengujian
 
-Tes otomatis: **847 lulus, 0 gagal** untuk seluruh proyek. Titik uji `A, B, C, D` dibuat dengan PROJ dari petak 120 m × 80 m, jadi nilai harapannya tidak berasal dari kode yang diuji.
+Tes otomatis: **847 lulus, 0 gagal** untuk seluruh proyek saat Phase 08 selesai. Titik uji `A, B, C, D` dibuat dengan PROJ dari petak 120 m × 80 m, jadi nilai harapannya tidak berasal dari kode yang diuji.
 
 | Yang diuji di perangkat tiruan | Android | iOS |
 |---|---|---|
@@ -124,7 +126,7 @@ Tes otomatis: **847 lulus, 0 gagal** untuk seluruh proyek. Titik uji `A, B, C, D
 | Hapus foto asal, bidang tetap | Lulus | Lulus |
 | Hapus bidang, foto tetap | Lulus | Lulus |
 | Tanpa internet | Lulus | Tidak dicoba |
-| Pin bertumpuk, berkas foto hilang | Lulus | Tidak dicoba |
+| Pin bertumpuk, berkas foto hilang | Lulus | Lulus di Phase 09 |
 
 Android memakai emulator, iOS memakai simulator iPhone 18 Pro. Titik fotonya dimasukkan dari luar aplikasi sebagai data uji, bukan hasil kamera.
 
@@ -151,7 +153,7 @@ Contoh memakai petak meter: A(0, 0), B(120, 0), C(120, 80), D(0, 80). Angka ini 
 
 ### Dari foto menjadi calon
 
-**1. Bagaimana `PhotoPoint` menjadi calon sudut?** `photoCandidatesProvider` mengambil empat hal saja: id, nomor, nama, dan posisi. Nama berkas dan akurasi tidak diteruskan, karena bidang tidak memakainya.
+**1. Bagaimana `PhotoPoint` menjadi calon sudut?** `photoCandidatesProvider` mengambil yang dibutuhkan bidang saja: id, nomor, nama, posisi, serta akurasi dan waktu memotret. Dua yang terakhir disalin ke sudut sejak Phase 10. Nama berkas tidak diteruskan, karena bidang tidak memakainya.
 
 **2. Apa beda foto dan sudut?** Foto adalah bukti lapangan dan hidup sendiri. Sudut adalah bagian dari bidang, dan hilang bersama bidangnya.
 
@@ -377,7 +379,7 @@ Luas 9600,0000000186265 m² dan keliling 400,00000000064028 m sama persis sebelu
 
 **34. Bagaimana dua cara memakai mesin yang sama?** Keduanya menghasilkan `PolygonDraft`. Mesin hitung hanya menerima koordinat dan tidak mengenal foto, sehingga titik yang sama selalu memberi ukuran yang sama.
 
-**35. Apa dasar untuk Phase 09?** Foto dan bidang sudah punya identitas tetap, aturan hapus, dan `locatePoint` untuk memeriksa letak titik terhadap bidang. Phase 09 bisa menambah tabel `parcel_photos` untuk foto dokumentasi. Hubungan itu berbeda dari asal sudut: satu menjawab "foto apa yang menerangkan bidang ini", yang lain "dari mana sudut ini".
+**35. Apa dasar untuk Phase 09?** Foto dan bidang sudah punya identitas tetap, aturan hapus, dan `locatePoint` untuk memeriksa letak titik terhadap bidang. Phase 09 menambah tabel `parcel_photos` untuk foto dokumentasi. Hubungan itu berbeda dari asal sudut: satu menjawab "foto apa yang menerangkan bidang ini", yang lain "dari mana sudut ini".
 
 ## Daftar periksa di HP fisik
 

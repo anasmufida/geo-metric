@@ -4,6 +4,8 @@
 
 **Catatan Phase 07:** sebagai keputusan implementasi sementara, posisi berumur di atas 5 detik ditolak, dan akurasi di atas 20 m hanya diperingatkan. Lihat [Kamera dan lokasi](../camera-and-location.md). Keputusan ini masih menunggu persetujuan.
 
+**Catatan Phase 11:** Estimasi Objek memakai aturan yang sama, dan mencatat peringatannya pada foto. Status tidak berubah.
+
 ## Permasalahan
 
 Apa yang dilakukan saat akurasi GPS buruk?

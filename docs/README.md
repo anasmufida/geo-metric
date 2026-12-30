@@ -136,7 +136,7 @@ Buat use case bila pekerjaan punya aturan bisnis, beberapa langkah, atau melibat
 | `SavePhotoPoint` | Simpan berkas dulu, lalu data. Bila data gagal, berkas dibersihkan |
 | `SaveParcel` | Validasi bentuk, hitung ukuran, cari foto di dalam bidang, lalu simpan |
 | `DeletePhotoPoint` | Hapus data dan berkas tanpa mengubah bidang |
-| `ExportParcel` | Baca bidang dan foto, tulis berkas sementara, lalu selesaikan |
+| `ExportParcel` | Baca bidang dan foto, tulis berkas sementara, lalu selesaikan. Di kode berupa `LocalReportRepository` |
 
 Membaca daftar dan mengganti nama tidak butuh use case. Notifier langsung memanggil kontrak repository.
 
@@ -204,23 +204,27 @@ Nama berkas memakai `snake_case` dari nama kelasnya.
 | `app/`, `core/theme/` | Ada |
 | `app/app_shell.dart` | Ada: tab Beranda, Peta, dan Riwayat |
 | `core/map/` | Ada: peta dasar, `GeoMap`, skala, pengambil tile |
-| `core/platform/` | Ada untuk lokasi, kamera, pengolahan foto, dan berkas foto. Arah HP belum |
+| `core/platform/` | Ada untuk lokasi, kamera, arah HP, pengolahan foto, berkas foto, berkas ekspor, dan berbagi |
 | `core/providers/` | Ada: penyedia lokasi, posisi bersama, pilihan peta dasar |
 | `features/home/` | Ada di `presentation/`: Beranda dengan peta OpenStreetMap dan posisi pengguna |
 | `features/map/` | Ada di `presentation/`: halaman Peta dan panel |
 | `features/splash/` | Ada, berkasnya belum dipindah ke `presentation/` |
 | `flutter_map`, `latlong2`, `flutter_riverpod`, `geolocator` | Dipasang |
 | GoRouter | Belum dipasang. Tab memakai `IndexedStack` |
-| `core/geospatial/` | Ada: zona TM-3, transformasi, luas, keliling, validasi, letak titik, titik berat. Dipakai Gambar Manual |
-| `core/database/` | Ada: SQLite lewat Drift, tabel bidang, sudut, dan titik foto, versi skema 3 |
-| `features/parcel/` | Ada: Gambar Manual, Dari Titik Foto, simpan, Detail, ubah nama, hapus |
-| `features/geotag/` | Ada: Foto Geotag dari posisi HP, Detail, ubah nama, hapus. Estimasi Objek belum |
+| `core/geospatial/` | Ada: zona TM-3, transformasi, luas, keliling, validasi, letak titik, titik berat, arah bidik, letak objek |
+| `core/database/` | Ada: SQLite lewat Drift, tabel bidang, sudut, titik foto, dan foto dokumentasi, versi skema 6 |
+| `features/parcel/` | Ada: Gambar Manual, tempel ke foto, Dari Titik Foto, foto dokumentasi, simpan, Detail, ubah nama, hapus |
+| `features/geotag/` | Ada: Foto Geotag dari posisi HP, Detail, ubah nama, hapus. Estimasi Objek ada sebagai fitur eksperimental, belum divalidasi di lapangan |
 | `features/history/` | Ada: daftar titik foto dan bidang |
-| `report` | Belum ada |
+| `features/report/` | Ada: laporan, PDF, KMZ, kode QR lokasi, simpan, dan bagikan |
 
 ## Dokumen terkait
 
+- [Estimasi Objek](offset-geotagging.md)
+- [Kelayakan Estimasi Objek](offset-feasibility-experiment.md)
+- [Laporan, PDF, KMZ, dan kode QR](report-generation-and-export.md)
 - [Bidang dari titik foto](photo-polygon-digitization.md)
+- [Tempel ke foto dan foto dokumentasi](photo-management-and-association.md)
 - [Foto Geotag dari posisi HP](direct-geotagging.md)
 - [Kamera dan lokasi](camera-and-location.md)
 - [Penyimpanan foto](photo-storage.md)

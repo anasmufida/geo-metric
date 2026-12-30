@@ -8,10 +8,14 @@ Dokumen ini menjelaskan apa yang terjadi dari tombol kamera sampai foto muncul d
 |---|---|
 | Foto geotag dari posisi HP, beberapa foto berurutan | **Completed** |
 | Penanda di Peta, Riwayat Titik Foto, Detail, ubah nama, hapus | **Completed** |
-| Estimasi Objek (offset) | Belum dibuat. Pilihannya tampil sebagai "Belum tersedia" |
+| Estimasi Objek (offset) | Dibuat di Phase 11 sebagai fitur eksperimental, lihat [Estimasi Objek](offset-geotagging.md). Perilaku foto GPS langsung tidak berubah |
+| Foto dokumentasi bidang | **Completed di Phase 09**, lihat [Tempel ke foto dan foto dokumentasi](photo-management-and-association.md) |
 | Bidang dari titik foto | **Completed di Phase 08**, lihat [Bidang dari titik foto](photo-polygon-digitization.md) |
-| Laporan, PDF, KMZ, QR | Belum dibuat |
+| Dari kamera langsung ke Buat Bidang | **Completed**. Tombolnya muncul setelah ada minimal 3 titik foto |
+| Laporan, PDF, KMZ, QR | **Completed di Phase 10**, lihat [Laporan](report-generation-and-export.md) |
 | Kamera di HP fisik Android dan iPhone | **Pending** |
+
+> Diperbaiki 30 Desember 2026: foto penuh sebelumnya mengecil di pojok layar. Sekarang memenuhi layar, dan ukurannya dijaga tes.
 
 ## Apa yang dicatat
 

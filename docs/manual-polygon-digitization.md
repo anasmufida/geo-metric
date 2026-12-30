@@ -9,6 +9,7 @@ Dokumen ini menjelaskan cara pengguna menggambar bidang di peta, dan bagaimana k
 | Menggambar, mengubah, mengurungkan, menghapus, mengukur, meninjau | **Completed**, diuji di emulator Android dan simulator iOS |
 | Menyimpan bidang | **Completed di Phase 06**, lihat [Penyimpanan bidang dan Riwayat](parcel-persistence.md). Draf yang belum disimpan tetap hilang saat ditutup |
 | Dari Titik Foto | **Completed di Phase 08**, lihat [Bidang dari titik foto](photo-polygon-digitization.md) |
+| Tempel ke foto dan foto dokumentasi | **Completed di Phase 09**, lihat [Tempel ke foto dan foto dokumentasi](photo-management-and-association.md) |
 | HP fisik, VoiceOver, TalkBack, keyboard layar iOS | **Pending Verification** |
 | ADR-005, 006, 007 | Belum Accepted. Kode memakai pilihan sementara |
 
@@ -48,8 +49,8 @@ File Figma tidak diubah.
 |---|---|---|---|
 | `29:57838` | 01.03 Pilih metode | `ParcelMethodSheet` | - |
 | `28:48941` sampai `28:49127` | 13.01–13.05 Menggambar | `ParcelDigitizePage`, `DrawingPanel` | Tombol Tambah titik memakai tengah peta, jadi ada tanda bidik. Figma tidak menjelaskan titiknya jatuh di mana |
-| `28:49251` | 13.06 Edit posisi | `EditPositionPanel` | "Sesuaikan ke titik foto terdekat" tidak ada. Belum dibuat |
-| `28:49734` sampai `28:49917` | 14.01–14.04 Geser titik | `VertexPin`, `DrawingPanel` | Tidak menempel ke foto. Melepas jari langsung menerapkan, dan bisa diurungkan |
+| `28:49251` | 13.06 Edit posisi | `EditPositionPanel` | "Sesuaikan ke titik foto terdekat" menjadi "Tempel ke foto", sejak Phase 09 |
+| `28:49734` sampai `28:49917` | 14.01–14.04 Geser titik | `VertexPin`, `DrawingPanel` | Seretan tidak menempel ke foto. Melepas jari langsung menerapkan, dan bisa diurungkan |
 | `28:49526` | 13.10 Batalkan | `ConfirmSheet` | "Sudut" ditulis "Titik", sama dengan tombolnya |
 | `28:49481`, `28:49978` | 13.09, 14.05 Simpan | `ParcelNameSheet` | Dibuat di Phase 06 |
 | `28:52044`, `28:50024` | 17.04, 14.06 Detail | `ReviewPanel` sebelum disimpan, `ParcelDetailPage` sesudahnya | Tinjauan berjudul "Tinjau bidang" dan memperingatkan bahwa draf belum tersimpan |
@@ -121,8 +122,9 @@ Urutan tidak pernah diurutkan otomatis. Mengurutkan sendiri bisa menghasilkan la
 | Tambah titik | Tengah kamera, `_map.camera.center` |
 | Seret | Letak jari ditambah selisih saat mulai memegang, lalu `screenOffsetToLatLng` |
 | Edit posisi | Angka yang diketik. Koma dan titik diterima |
+| Tempel ke foto | Salinan koordinat titik foto yang dipilih |
 
-Tidak ada yang memakai GPS, jadi hasilnya ditulis "Tanpa akurasi GPS". Halaman ini tidak meminta izin lokasi. Titik biru tampil hanya jika posisinya sudah pernah dicari di halaman lain.
+Selain Tempel ke foto, tidak ada yang berasal dari GPS, jadi bidang tanpa titik foto ditulis "Tanpa akurasi GPS". Halaman ini tidak meminta izin lokasi. Titik biru tampil hanya jika posisinya sudah pernah dicari di halaman lain.
 
 ### Gestur
 
@@ -281,7 +283,9 @@ Sejak Phase 06, **Simpan bidang** di tinjauan membuka sheet nama, lalu `NewParce
 | `position` | Lintang dan bujur sudut | Derajat WGS84, tidak dibulatkan |
 | Urutan di daftar | Nomor urut sudut | Jangan memakai `id` draf |
 | `DraftMeasured.zone`, luas, keliling | Hasil ukur | Disimpan bersama cara ukurnya |
-| Metode | Gambar Manual | Tanpa akurasi GPS |
+| Metode | Gambar Manual | Tetap sama walaupun ada titik dari foto |
+| Asal setiap titik | `source_type`, `source_photo_id` | Peta atau foto |
+| Foto yang dicentang | `parcel_photos` | Boleh kosong |
 
 Semua ditulis dalam satu transaksi. Draf dibuang hanya setelah penyimpanan berhasil.
 

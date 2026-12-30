@@ -2,15 +2,18 @@
 
 Dokumen ini menjelaskan database yang benar-benar ada di kode: tabel, aturan, dan alasan di baliknya. Alur layarnya ada di [Penyimpanan bidang dan Riwayat](parcel-persistence.md). Rancangan awal empat tabel tetap ada di [Rancangan database](09-database-design.md).
 
-**Phase 06 sampai 08, 29 Desember 2026. Versi skema: 3**
+**Phase 06 sampai 11, 30 Desember 2026. Versi skema: 6**
 
 | Bagian | Status |
 |---|---|
 | `parcels`, `parcel_vertices` | **Completed** |
 | `photo_points` | **Completed di Phase 07** |
 | Asal sudut: `source_type`, `source_photo_id` | **Completed di Phase 08** |
-| `parcel_photos` | **Direncanakan.** Belum ada di berkas database |
-| Pembaruan versi 1 ke 3 dan 2 ke 3 | **Lulus** di tes. Versi 2 ke 3 juga lulus di emulator Android dan simulator iOS |
+| `parcel_photos` | **Completed di Phase 09** |
+| Keterangan asal: `source_accuracy_m`, `source_captured_at` | **Completed di Phase 10** |
+| Catatan estimasi dan `source_method` | **Completed di Phase 11**, lihat [Estimasi Objek](offset-geotagging.md#database-versi-6) |
+| Pembaruan versi 1 sampai 5 ke 6 | **Lulus** di tes, di simulator iOS, dan pada salinan database HP |
+| Pembaruan versi 1 sampai 4 ke 5 | **Lulus** di tes. Versi 4 ke 5 juga lulus di emulator Android dan simulator iOS |
 | ADR-004, 008, 016 | Belum Accepted. Kode memakai pilihan sementara |
 
 ## Bagian A. Teknologi
@@ -43,6 +46,12 @@ Harganya: sekitar 35 paket tambahan di `pubspec.lock`, sebagian besar hanya untu
 erDiagram
   parcels ||--|{ parcel_vertices : "memiliki"
   photo_points |o--o{ parcel_vertices : "asal, boleh kosong"
+  parcels ||--o{ parcel_photos : "didokumentasikan"
+  photo_points ||--o{ parcel_photos : "menjadi bukti"
+  parcel_photos {
+    TEXT parcel_id PK, FK
+    TEXT photo_id PK, FK
+  }
   parcels {
     TEXT id PK
     TEXT name
@@ -61,6 +70,8 @@ erDiagram
     REAL longitude
     TEXT source_type
     TEXT source_photo_id FK
+    REAL source_accuracy_m
+    INTEGER source_captured_at
   }
   photo_points {
     TEXT id PK
@@ -81,7 +92,7 @@ erDiagram
   }
 ```
 
-Sampai versi 2, `photo_points` belum punya garis ke tabel lain. Menghapus bidang tidak menghapus foto, dan menghapus foto tidak menghapus sudut.
+Foto dan bidang terhubung lewat dua jalan yang berbeda: `parcel_vertices.source_photo_id` untuk asal sudut, dan `parcel_photos` untuk dokumentasi. Menghapus bidang tidak menghapus foto, dan menghapus foto tidak menghapus sudut. Penjelasannya ada di [Tempel ke foto dan foto dokumentasi](photo-management-and-association.md).
 
 ### Perubahan setiap versi
 
@@ -90,16 +101,8 @@ Sampai versi 2, `photo_points` belum punya garis ke tabel lain. Menghapus bidang
 | 1 | 06 | `parcels`, `parcel_vertices` | - |
 | 2 | 07 | Tambah `photo_points` | Tidak disentuh |
 | 3 | 08 | `parcel_vertices` disusun ulang dengan kolom asal | Koordinat disalin apa adanya, asalnya `manual` |
-
-### ERD konseptual untuk tahap berikutnya
-
-```mermaid
-erDiagram
-  parcels ||--|{ parcel_vertices : "memiliki"
-  photo_points |o--o{ parcel_vertices : "asal, boleh kosong"
-  parcels ||--o{ parcel_photos : "didokumentasikan"
-  photo_points ||--o{ parcel_photos : "menjadi bukti"
-```
+| 4 | 09 | Tambah `parcel_photos` dan indeksnya | Tidak disentuh, tanpa tautan otomatis |
+| 5 | 10 | Tambah akurasi dan waktu foto asal di `parcel_vertices` | Diisi hanya bila foto asalnya ada dan koordinatnya persis sama. Selain itu NULL |
 
 ### Kamus data
 
@@ -120,12 +123,16 @@ erDiagram
 | `parcel_vertices` | `longitude` | REAL | - | Tidak | −180 sampai 180 | derajat | Bujur WGS84 |
 | `parcel_vertices` | `source_type` | TEXT | - | Tidak | `manual` atau `photo`, tanpa nilai bawaan | - | Asal sudut |
 | `parcel_vertices` | `source_photo_id` | TEXT | FK, unik bersama `parcel_id` | Ya | Harus ada di `photo_points`, dan NULL jika `manual` | - | Titik foto asal. NULL pada `photo` berarti fotonya sudah dihapus |
+| `parcel_vertices` | `source_accuracy_m` | REAL | - | Ya | ≥ 0, dan NULL jika `manual` | m | Akurasi foto asal saat disalin. NULL pada `photo` berarti tidak diketahui |
+| `parcel_vertices` | `source_captured_at` | INTEGER | - | Ya | > 0, dan NULL jika `manual` | ms UTC | Waktu foto asal diambil |
+| `parcel_photos` | `parcel_id` | TEXT | PK, FK | Tidak | Harus ada di `parcels` | - | Bidang yang didokumentasikan |
+| `parcel_photos` | `photo_id` | TEXT | PK, FK, indeks | Tidak | Harus ada di `photo_points` | - | Foto dokumentasinya |
 | `photo_points` | `id` | TEXT | PK | Tidak | Tidak kosong | - | 128 bit acak, juga menjadi nama berkas |
 | `photo_points` | `number` | INTEGER | Unik | Tidak | > 0 | - | Nomor di peta, tidak berubah saat titik lain dihapus |
 | `photo_points` | `name` | TEXT | - | Tidak | Bukan spasi saja | - | Nama dari pengguna |
-| `photo_points` | `method` | TEXT | - | Tidak | `direct` | - | Asal koordinat |
-| `photo_points` | `latitude`, `longitude` | REAL | - | Tidak | Batas derajat | derajat | Posisi HP dalam WGS84 |
-| `photo_points` | `accuracy_m` | REAL | - | Tidak | ≥ 0 | m | Akurasi mendatar menurut HP |
+| `photo_points` | `method` | TEXT | - | Tidak | `direct` atau `offset` | - | Asal koordinat |
+| `photo_points` | `latitude`, `longitude` | REAL | - | Tidak | Batas derajat | derajat | Posisi HP, atau letak objek untuk `offset` |
+| `photo_points` | `accuracy_m` | REAL | - | Tidak | ≥ 0 | m | Akurasi mendatar posisi HP. Bukan akurasi objek |
 | `photo_points` | `fix_source` | TEXT | - | Tidak | `stream` atau `single` | - | Cara posisi diminta |
 | `photo_points` | `fixed_at` | INTEGER | - | Tidak | > 0 | ms UTC | Waktu posisi diukur |
 | `photo_points` | `captured_at` | INTEGER | Indeks | Tidak | > 0 | ms UTC | Waktu tombol ditekan |
@@ -133,9 +140,9 @@ erDiagram
 | `photo_points` | `width_px`, `height_px` | INTEGER | - | Tidak | > 0 | piksel | Ukuran gambar |
 | `photo_points` | `created_at`, `updated_at` | INTEGER | - | Tidak | Seperti `parcels` | ms UTC | Waktu disimpan dan diubah |
 
-Kolom `method` di `photo_points` hanya mengizinkan `direct`. Estimasi Objek nanti membutuhkan pembaruan skema yang membangun ulang tabel ini.
+Versi 6 menambah 16 kolom ke `photo_points` untuk Estimasi Objek, dan `source_method` ke `parcel_vertices`. Foto `direct` wajib mengosongkan ke-16 kolom itu. Rinciannya ada di [Estimasi Objek](offset-geotagging.md#database-versi-6).
 
-`photo` di kolom `method` milik `parcels` sudah diizinkan sejak versi 1, sehingga tabel itu tidak perlu dibangun ulang di versi 3. Bidang `manual` yang sudutnya berasal dari foto, atau sebaliknya, dianggap rusak saat dibaca.
+`photo` di kolom `method` milik `parcels` sudah diizinkan sejak versi 1, sehingga tabel itu tidak perlu dibangun ulang di versi 3. Sejak Phase 09, bidang `manual` boleh punya sudut dari foto. Bidang `photo` yang punya sudut `manual` tetap dianggap rusak saat dibaca.
 
 ### Hubungan dan aturan hapus
 
@@ -143,7 +150,7 @@ Kolom `method` di `photo_points` hanya mengizinkan `direct`. Estimasi Objek nant
 |---|---|---|---|
 | Bidang ke sudut | 1 ke minimal 3 | Sudut ikut terhapus (`CASCADE`) | Berjalan |
 | Foto ke sudut | 0..1 ke banyak | Asal dikosongkan (`SET NULL`), koordinat sudut tetap | Berjalan |
-| Bidang ke foto | Banyak ke banyak, lewat `parcel_photos` | Hanya tautannya yang terhapus | Direncanakan |
+| Bidang ke foto | Banyak ke banyak, lewat `parcel_photos` | Hanya tautannya yang terhapus (`CASCADE` dari kedua sisi) | Berjalan |
 
 "Minimal 3 sudut" tidak bisa ditulis sebagai `CHECK`, karena menyangkut banyak baris. `NewParcel` menjaganya sebelum menyimpan, dan `parcelsFrom` memeriksanya lagi saat membaca.
 
@@ -271,7 +278,7 @@ Satu bidang punya banyak sudut. Satu sudut hanya milik satu bidang.
 
 ### 9. Apa itu many-to-many?
 
-Satu bidang bisa punya banyak foto, dan satu foto bisa dipakai banyak bidang. Hubungan ini butuh tabel penghubung `parcel_photos`, yang baru direncanakan.
+Satu bidang bisa punya banyak foto, dan satu foto bisa dipakai banyak bidang. Hubungan ini memakai tabel penghubung `parcel_photos`. Kunci utamanya gabungan `(parcel_id, photo_id)`, sehingga pasangan yang sama tidak bisa tersimpan dua kali.
 
 ### 10. Apa itu normalisasi?
 
@@ -307,15 +314,22 @@ Penerjemah antara keduanya. `parcel_mapper.dart` juga menolak data yang tidak le
 
 ### 17. Apa itu transaksi?
 
-Beberapa perintah yang dianggap satu. Menyimpan bidang menulis satu baris `parcels` dan semua sudutnya:
+Beberapa perintah yang dianggap satu. Menyimpan bidang menulis satu baris `parcels`, semua sudutnya, dan tautan fotonya:
 
 ```dart
-Future<void> insertParcel(ParcelRow parcel, List<ParcelVertexRow> vertices) =>
-    transaction(() async {
-      // pemeriksaan identitas dihilangkan dari contoh
-      await into(parcels).insert(parcel);
-      await batch((batch) => batch.insertAll(parcelVertices, vertices));
-    });
+Future<void> insertParcel(
+  ParcelRow parcel,
+  List<ParcelVertexRow> vertices, {
+  List<ParcelPhotoRow> documentation = const [],
+}) => transaction(() async {
+  // pemeriksaan identitas dan foto dihilangkan dari contoh
+  await into(parcels).insert(parcel);
+  await batch((batch) {
+    batch
+      ..insertAll(parcelVertices, vertices)
+      ..insertAll(parcelPhotos, documentation);
+  });
+});
 ```
 
 ### 18. Apa itu ACID?
@@ -359,7 +373,7 @@ flowchart LR
 
 ### 23. Apa itu migrasi?
 
-Mengubah bentuk tabel tanpa menghapus data. Contoh paling sederhana adalah versi 2, yang hanya menambah satu tabel dan satu indeks di dalam transaksi. Versi 3 menyusun ulang tabel sudut, lihat [Bidang dari titik foto](photo-polygon-digitization.md#database).
+Mengubah bentuk tabel tanpa menghapus data. Contoh paling sederhana adalah versi 2, yang hanya menambah satu tabel dan satu indeks di dalam transaksi. Versi 3 menyusun ulang tabel sudut, lihat [Bidang dari titik foto](photo-polygon-digitization.md#database). Versi 4 menambah tabel penghubung. Versi 5 menyalin keterangan foto ke sudutnya, lihat [Database versi 5](report-generation-and-export.md#database-versi-5).
 
 ```dart
 from1To2: (migrator, schema) async {
@@ -370,11 +384,11 @@ from1To2: (migrator, schema) async {
 
 | Tes | Yang dibuktikan |
 |---|---|
-| Versi 1 ke 3 dan versi 2 ke 3 dengan data buatan | Semua kolom lama, urutan sudut, titik foto, dan foreign key tetap sama |
+| Versi 1 sampai 4 ke 5 dengan data buatan | Semua kolom lama, urutan sudut, titik foto, dan foreign key tetap sama |
 | Pemasangan baru | Bentuknya sama dengan hasil pembaruan |
 | Pembaruan sengaja digagalkan | Kembali ke versi asal, isinya utuh |
 | Sudut tanpa bidang | Pembaruan dibatalkan |
-| Berkas versi 4 | Ditolak, berkasnya tidak berubah satu byte pun |
+| Berkas versi 6 | Ditolak, berkasnya tidak berubah satu byte pun |
 
 ### 24. Mengapa data tetap ada setelah aplikasi ditutup?
 
@@ -394,7 +408,7 @@ Bidang adalah catatan batas saat disimpan. Sudutnya menyalin koordinat, sehingga
 
 ### 28. Bagaimana database ini menampung Foto Geotag?
 
-Versi 2 menambah tabel `photo_points`. Gambarnya disimpan sebagai berkas, lihat [Penyimpanan foto](photo-storage.md). Versi 3 menghubungkan sudut dengan foto asalnya. Tabel `parcel_photos` untuk foto dokumentasi belum dibuat.
+Versi 2 menambah tabel `photo_points`. Gambarnya disimpan sebagai berkas, lihat [Penyimpanan foto](photo-storage.md). Versi 3 menghubungkan sudut dengan foto asalnya. Versi 4 menambah `parcel_photos` untuk foto dokumentasi.
 
 ## Rujukan
 

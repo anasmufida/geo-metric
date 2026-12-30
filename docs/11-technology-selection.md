@@ -2,6 +2,8 @@
 
 Data versi diambil dari pub.dev pada 27 Desember 2026. SDK terpasang: **Flutter 3.44.1, Dart 3.12.1**. Tidak ada paket yang dipasang atau dinaikkan.
 
+> Phase 11 tidak menambah dependency. Arah HP dibaca lewat kode native sendiri, lihat [perbandingannya](offset-feasibility-experiment.md).
+
 ## Bagian A. Materi belajar
 
 **Stage 11 Technology Selection.** Panduan membaca dan soal latihan ada di [learning-guide.md](learning-guide.md).
@@ -104,13 +106,13 @@ Rekomendasi: jangan menaikkan Flutter di tengah proyek. Tentukan satu versi, lal
 | Orientasi | flutter_rotation_sensor | 0.4.1 | MIT | Tidak | sensors_plus 7.1.1, kanal native, flutter_compass | Rotation vector, bukan sensor mentah. Perlu uji perangkat |
 | Deklinasi | geomag | 0.3.0 | MIT | Tidak | `GeomagneticField` Android | Magnetik ke utara sebenarnya |
 | Proyeksi | Rumus sendiri, Dart murni | - | - | - | proj4dart 3.0.1 (MIT) | Dipilih di Phase 04: hanya satu proyeksi, tanpa dependensi baru, cocok dengan PROJ. Lihat [Mesin hitung spasial](spatial-engine.md) |
-| PDF | pdf | 3.14.0 | Apache-2.0 | Ya | - | Tabel dan halaman berlanjut |
+| PDF | pdf, dipakai sejak Phase 10 | 3.14.0 | Apache-2.0 | Ya | - | Tabel dan halaman berlanjut |
 | Pratinjau PDF | Widget sendiri | - | - | - | printing | 23.xx adalah layar bergaya, bukan penampil PDF |
-| QR di PDF | `BarcodeWidget` dari pdf | barcode 2.2.9 | Apache-2.0 | Ya, transitif | qr_flutter 4.1.0 (rilis 2023) | Tidak menambah paket |
-| QR di layar | barcode → SVG/painter | 2.2.9 | Apache-2.0 | Transitif | qr_flutter | Kode sama dengan PDF |
-| KMZ | archive | 4.8.3 | MIT | Transitif | - | KMZ adalah ZIP berisi KML |
+| QR di PDF dan layar | qr, dipakai sejak Phase 10 | 3.0.3 | BSD-3 | Ya | `BarcodeWidget` dari pdf, qr_flutter 4.1.0 (rilis 2023) | Satu susunan kotak digambar di dua tempat |
+| KMZ | archive, dipakai sejak Phase 10 | 4.8.3 | MIT | Ya | - | KMZ adalah ZIP berisi KML |
+| KML | xml, dipakai sejak Phase 10 | 7.1.0 | MIT | Ya | Merangkai teks sendiri | Tanda khusus pada nama selalu aman |
 | Folder | path_provider | 2.1.7 | BSD-3 | Ya | - | Folder aplikasi |
-| Berbagi | share_plus | 13.3.1 | BSD-3 | Ya | - | Share sheet sistem |
+| Berbagi | share_plus, dipakai sejak Phase 10 | 13.3.1 | BSD-3 | Ya | - | Share sheet sistem |
 | Simpan berkas | file_picker | 13.6.3 | MIT | Tidak | Kanal Android SAF | "Simpan ke perangkat" pada 24.02 |
 | Galeri | gal | 3.0.2 | BSD-3 | Tidak | Kanal MediaStore | Cocok untuk menyimpan. Kemampuan menghapus perlu diperiksa |
 | Izin | Bawaan geolocator dan camera | - | - | Ya | permission_handler 13.1.1 | Cukup untuk dua izin |
