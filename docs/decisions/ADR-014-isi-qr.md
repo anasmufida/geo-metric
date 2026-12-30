@@ -1,6 +1,8 @@
 # ADR-014: Isi dua kode QR
 
-**Status:** Pending Validation. Bahan diskusi, belum disetujui dan belum diterapkan.
+**Status:** Pending Validation. Belum disetujui.
+
+**Catatan implementasi, 30 Desember 2026:** Phase 10 memakai alternatif 3 sebagai keputusan implementasi sementara: satu QR berisi tautan Google Maps, dan bentuk bidang dikirim lewat KMZ. QR untuk Kimar tidak dibuat karena formatnya tetap tidak ditemukan.
 
 ## Permasalahan
 

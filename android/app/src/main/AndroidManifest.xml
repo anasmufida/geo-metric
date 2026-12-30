@@ -1,6 +1,19 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
     <!-- Izin internet untuk mengambil gambar peta. -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Izin lokasi saat aplikasi dipakai. Perkiraan wajib ditulis bersama presisi. -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
+    <!-- Izin kamera untuk Foto Geotag. Diminta saat kamera dibuka. -->
+    <uses-permission android:name="android.permission.CAMERA"/>
+    <!-- HP tanpa kamera tetap bisa memasang aplikasi dan memakai peta. -->
+    <uses-feature android:name="android.hardware.camera.any" android:required="false" tools:replace="android:required"/>
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <!-- Izin bawaan plugin kamera yang tidak dipakai: suara dan penyimpanan bersama. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" tools:node="remove"/>
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" tools:node="remove"/>
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" tools:node="remove"/>
     <application
         android:label="geo_metric"
         android:name="${applicationName}"

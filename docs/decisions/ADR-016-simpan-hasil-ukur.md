@@ -1,6 +1,10 @@
 # ADR-016: Luas dan keliling disimpan dengan versi rumus
 
-**Status:** Proposed. Bahan diskusi, belum disetujui dan belum diterapkan.
+**Status:** Proposed. Belum disetujui.
+
+**Catatan Phase 06:** kode memakai alternatif 3 sebagai keputusan implementasi sementara. `calc_version` berupa teks `tm3-grid-null-1`, dan angka lama tidak dihitung ulang diam-diam. Keputusan ini masih menunggu persetujuan.
+
+**Catatan Phase 08:** bidang dari titik foto memakai cara yang sama. Ukurannya tidak berubah saat foto asalnya dihapus.
 
 ## Permasalahan
 

@@ -68,4 +68,8 @@ enum BasemapType {
 
   // Periksa apakah peta boleh dipakai dengan kunci yang ada.
   bool isAvailable(String esriApiKey) => !needsKey || esriApiKey.isNotEmpty;
+
+  // Alasan peta terkunci. Null jika bisa dipakai.
+  String? unavailableReason(String esriApiKey) =>
+      isAvailable(esriApiKey) ? null : 'Belum tersedia, perlu kunci ArcGIS';
 }

@@ -1,6 +1,8 @@
 # Rancangan database
 
-Belum ada database yang dibuat. Semua di bawah adalah usulan.
+Dokumen ini adalah **rancangan awal** dan bahan belajar. Tiga tabelnya sudah berjalan dengan Drift: `parcels` dan `parcel_vertices` sejak Phase 06, `photo_points` sejak Phase 07. Asal sudut (`source` dan `photo_id` di rancangan ini) berjalan sejak Phase 08 sebagai `source_type` dan `source_photo_id`. Tabel `parcel_photos` berjalan sejak Phase 09. Akurasi dan waktu foto asal disalin ke sudut sejak Phase 10. Bentuk yang benar-benar dipakai ada di [Database lokal](local-database.md). Jika berbeda, dokumen itu yang benar.
+
+> Skema yang berjalan sekarang versi 6, termasuk catatan [Estimasi Objek](offset-geotagging.md#database-versi-6).
 
 ## Bagian A. Materi belajar
 
@@ -104,7 +106,9 @@ Transaksi berarti semua perubahan terjadi atau tidak satu pun [P-53]. Bila Anda 
 | Uji | `sqflite_common_ffi`, sudah ada | Database di memori |
 | Lisensi | BSD-2 | MIT |
 
-**Rekomendasi:** sqflite. Hanya ada empat tabel, dan Anda harus dapat menjelaskan setiap query. Pilih Drift bila Anda lebih mementingkan pemeriksaan otomatis.
+**Rekomendasi awal:** sqflite, karena SQL-nya terlihat.
+
+**Yang dipakai sejak Phase 06:** Drift, dengan tabel dan query ditulis sebagai SQL di berkas `.drift`. Alasannya di [Database lokal](local-database.md#bagian-a-teknologi).
 
 ## Model konseptual
 
@@ -157,7 +161,7 @@ erDiagram
   }
 ```
 
-## Model fisik (rancangan, belum dijalankan di aplikasi)
+## Model fisik (rancangan awal)
 
 ```sql
 CREATE TABLE photo_points (

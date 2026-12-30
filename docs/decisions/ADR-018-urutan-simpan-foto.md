@@ -2,6 +2,8 @@
 
 **Status:** Proposed. Bahan diskusi, belum disetujui dan belum diterapkan.
 
+**Catatan Phase 07:** sebagai keputusan implementasi sementara, urutannya berkas sementara, berkas akhir, lalu data. Sisa berkas dirapikan setelah 1 hari. Lihat [Penyimpanan foto](../photo-storage.md). Keputusan ini masih menunggu persetujuan.
+
 ## Permasalahan
 
 Urutan mana yang aman saat berkas dan database tidak dapat disimpan bersamaan?

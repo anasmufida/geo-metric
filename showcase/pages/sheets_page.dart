@@ -7,6 +7,7 @@ import 'package:geo_metric/shared/widgets/inputs/app_check_row.dart';
 import 'package:geo_metric/shared/widgets/inputs/app_text_field.dart';
 import 'package:geo_metric/shared/widgets/sheets/app_bottom_sheet.dart';
 import 'package:geo_metric/shared/widgets/sheets/confirm_sheet.dart';
+import 'package:geo_metric/shared/widgets/sheets/option_sheet.dart';
 
 import '../showcase_page.dart';
 
@@ -57,6 +58,32 @@ class _SheetsPageState extends State<SheetsPage> {
       child: child,
     );
     if (mounted) setState(() => _result = confirmed ? 'setuju' : 'batal');
+  }
+
+  // Pilihan terakhir di OptionSheet.
+  var _option = 'A';
+
+  // Memilih satu nilai, lalu menampilkannya.
+  Future<void> _choose() async {
+    final selected = await OptionSheet.show(
+      context,
+      title: 'Pilih satu nilai',
+      options: const [
+        SheetOption(value: 'A', label: 'Nilai A'),
+        SheetOption(value: 'B', label: 'Nilai B'),
+        SheetOption(
+          value: 'C',
+          label: 'Nilai C',
+          unavailableReason: 'Belum tersedia',
+        ),
+      ],
+      selected: _option,
+    );
+    if (selected == null || !mounted) return;
+    setState(() {
+      _option = selected;
+      _result = 'nilai $selected';
+    });
   }
 
   // Tombol batal yang sama di semua sheet.
@@ -152,6 +179,10 @@ class _SheetsPageState extends State<SheetsPage> {
             ),
             AppListTile(title: 'Proses async', onTap: () => _open(_async)),
           ],
+        ),
+        ShowcaseSection(
+          title: 'OptionSheet',
+          children: [AppListTile(title: 'Satu dari tiga', onTap: _choose)],
         ),
         ShowcaseSection(
           title: 'ConfirmSheet',

@@ -91,7 +91,7 @@ flowchart LR
 - GPS.gov menyebut sekitar 4,9 m di langit terbuka [P-12]. Studi 2011 menemukan median 5,0–8,5 m [P-13]. Contoh ± 3 m di desain adalah keadaan baik.
 - Azimut ponsel dapat meleset 1°–90°, sedangkan pitch dan roll beberapa derajat [P-14].
 - Izin lokasi perkiraan hanya memberi ketelitian sekitar 3 km² [P-11]. Tidak berguna untuk bidang.
-- Rotation vector menunjuk "utara" tanpa penjelasan magnetik atau sebenarnya di dokumentasi yang dibaca [P-15]. Anggap magnetik, lalu buktikan di perangkat.
+- Rotation vector menunjuk utara **magnetik** menurut dokumentasi `SensorEvent`. Lihat [Kelayakan Estimasi Objek](offset-feasibility-experiment.md) dan cara pakainya di [Estimasi Objek](offset-geotagging.md).
 
 ### 12. Kesimpulan pembelajaran
 

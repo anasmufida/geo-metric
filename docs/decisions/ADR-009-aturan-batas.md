@@ -1,6 +1,10 @@
 # ADR-009: Foto di garis batas ikut menjadi dokumentasi
 
-**Status:** Proposed. Bahan diskusi, belum disetujui dan belum diterapkan.
+**Status:** Proposed. Belum disetujui.
+
+**Catatan implementasi, 29 Desember 2026:** Kode Phase 04 hanya membedakan dalam, luar, dan batas dengan toleransi 0,01 m. Aturan apakah foto di batas ikut **belum** dibuat. Lihat [Mesin hitung spasial](../spatial-engine.md).
+
+**Catatan implementasi, 30 Desember 2026:** Phase 09 menawarkan foto di dalam dan tepat di batas dengan toleransi 0,01 m, sesuai alternatif 2, sebagai keputusan implementasi sementara. Perbedaannya: tidak ada foto yang tertaut sendiri, termasuk foto asal sudut. Aturannya ada di satu fungsi, `canDocument`. Keputusan ini masih menunggu persetujuan. Lihat [Tempel ke foto dan foto dokumentasi](../photo-management-and-association.md).
 
 ## Permasalahan
 

@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import '../core/map/map_config.dart';
 import '../core/map/network_tiles.dart';
 import '../core/theme/app_theme.dart';
-import '../features/home/presentation/pages/home_page.dart';
 import '../features/splash/splash_gate.dart';
+import 'app_shell.dart';
 import 'reduced_motion_scope.dart';
 import 'startup.dart';
 
@@ -34,7 +34,7 @@ class GeoMetricApp extends StatelessWidget {
         // Pekerjaan yang harus selesai dulu.
         steps: startupSteps,
         // Halaman yang disusun setelah pekerjaan selesai.
-        builder: (context) => HomePage(createTiles: createTiles),
+        builder: (context) => AppShell(createTiles: createTiles),
       ),
     );
   }

@@ -30,7 +30,7 @@ Widget
 Contoh paling sederhana, membuka Riwayat:
 
 ```text
-HistoryPage -> parcelsProvider -> ParcelRepository -> ParcelRepositoryImpl -> ParcelLocalDatasource -> SQLite
+HistoryPage -> parcelSummariesProvider -> ParcelRepository -> DriftParcelRepository -> ParcelDao -> SQLite
 ```
 
 ## Tiga lapisan
@@ -65,7 +65,7 @@ lib/
 ├── app/                      widget paling atas dan pekerjaan saat splash
 ├── core/
 │   ├── constants/            app_icons.dart, lokasi berkas ikon
-│   ├── map/                  daftar peta dasar dan pengaturan peta
+│   ├── map/                  peta dasar, GeoMap, titik biru, skala
 │   ├── geospatial/           zona TM-3, luas, keliling, validasi, offset
 │   ├── database/             buka SQLite, skema, migrasi
 │   ├── platform/             kontrak dan isi: GPS, arah HP, kamera, berkas
@@ -87,7 +87,8 @@ lib/
         ├── inputs/           kolom isian, baris centang
         ├── navigation/       header, tab, bar bawah
         ├── cards/            kartu, baris daftar
-        ├── sheets/           sheet dan konfirmasi
+        ├── sheets/           sheet, konfirmasi, pilihan
+        ├── map/              label dan bagian bawah peta
         ├── feedback/         banner, kosong, gagal, memuat
         └── icons/            penampil ikon
 ```
@@ -117,12 +118,14 @@ features/parcel/
 | Fitur | Boleh memakai |
 |---|---|
 | `geotag` | - |
-| `map` | - (menerima data dari pemanggil) |
-| `parcel` | `geotag`, `map` |
+| `map` | - |
+| `parcel` | `geotag` |
 | `history`, `report` | `geotag`, `parcel` |
-| `home` | `geotag`, `parcel`, `map` |
+| `home` | `geotag`, `parcel` |
 
-Semua fitur boleh memakai `core` dan `shared`. Sebaliknya tidak boleh: `core` dan `shared` tidak mengenal fitur. `geotag` juga tidak boleh mengimpor `parcel`, supaya impor tidak melingkar.
+Semua fitur boleh memakai `core` dan `shared`. Sebaliknya tidak boleh: `core` dan `shared` tidak mengenal fitur. `geotag` juga tidak boleh mengimpor `parcel`, supaya impor tidak melingkar. Tes arsitektur menolak hubungan di luar tabel ini.
+
+Peta dipakai lebih dari satu fitur, jadi `GeoMap` ada di `core/map`. Kerangka di `app/` yang merangkai semua tab.
 
 ## Kapan memakai use case
 
@@ -133,7 +136,7 @@ Buat use case bila pekerjaan punya aturan bisnis, beberapa langkah, atau melibat
 | `SavePhotoPoint` | Simpan berkas dulu, lalu data. Bila data gagal, berkas dibersihkan |
 | `SaveParcel` | Validasi bentuk, hitung ukuran, cari foto di dalam bidang, lalu simpan |
 | `DeletePhotoPoint` | Hapus data dan berkas tanpa mengubah bidang |
-| `ExportParcel` | Baca bidang dan foto, tulis berkas sementara, lalu selesaikan |
+| `ExportParcel` | Baca bidang dan foto, tulis berkas sementara, lalu selesaikan. Di kode berupa `LocalReportRepository` |
 
 Membaca daftar dan mengganti nama tidak butuh use case. Notifier langsung memanggil kontrak repository.
 
@@ -199,17 +202,38 @@ Nama berkas memakai `snake_case` dari nama kelasnya.
 | Bagian | Status |
 |---|---|
 | `app/`, `core/theme/` | Ada |
-| `core/map/` | Ada: peta dasar, titik awal, pengambil tile |
-| `features/home/` | Ada di `presentation/`: Beranda dengan peta OpenStreetMap |
+| `app/app_shell.dart` | Ada: tab Beranda, Peta, dan Riwayat |
+| `core/map/` | Ada: peta dasar, `GeoMap`, skala, pengambil tile |
+| `core/platform/` | Ada untuk lokasi, kamera, arah HP, pengolahan foto, berkas foto, berkas ekspor, dan berbagi |
+| `core/providers/` | Ada: penyedia lokasi, posisi bersama, pilihan peta dasar |
+| `features/home/` | Ada di `presentation/`: Beranda dengan peta OpenStreetMap dan posisi pengguna |
+| `features/map/` | Ada di `presentation/`: halaman Peta dan panel |
 | `features/splash/` | Ada, berkasnya belum dipindah ke `presentation/` |
-| `flutter_map`, `latlong2` | Dipasang |
-| Riverpod dan GoRouter | Belum dipasang |
-| `core/geospatial/`, `core/database/`, `core/platform/` | Belum ada |
-| `geotag`, `parcel`, `map`, `history`, `report` | Belum ada |
+| `flutter_map`, `latlong2`, `flutter_riverpod`, `geolocator` | Dipasang |
+| GoRouter | Belum dipasang. Tab memakai `IndexedStack` |
+| `core/geospatial/` | Ada: zona TM-3, transformasi, luas, keliling, validasi, letak titik, titik berat, arah bidik, letak objek |
+| `core/database/` | Ada: SQLite lewat Drift, tabel bidang, sudut, titik foto, dan foto dokumentasi, versi skema 6 |
+| `features/parcel/` | Ada: Gambar Manual, tempel ke foto, Dari Titik Foto, foto dokumentasi, simpan, Detail, ubah nama, hapus |
+| `features/geotag/` | Ada: Foto Geotag dari posisi HP, Detail, ubah nama, hapus. Estimasi Objek ada sebagai fitur eksperimental, belum divalidasi di lapangan |
+| `features/history/` | Ada: daftar titik foto dan bidang |
+| `features/report/` | Ada: laporan, PDF, KMZ, kode QR lokasi, simpan, dan bagikan |
 
 ## Dokumen terkait
 
+- [Estimasi Objek](offset-geotagging.md)
+- [Kelayakan Estimasi Objek](offset-feasibility-experiment.md)
+- [Laporan, PDF, KMZ, dan kode QR](report-generation-and-export.md)
+- [Bidang dari titik foto](photo-polygon-digitization.md)
+- [Tempel ke foto dan foto dokumentasi](photo-management-and-association.md)
+- [Foto Geotag dari posisi HP](direct-geotagging.md)
+- [Kamera dan lokasi](camera-and-location.md)
+- [Penyimpanan foto](photo-storage.md)
+- [Database lokal](local-database.md)
+- [Penyimpanan bidang dan Riwayat](parcel-persistence.md)
+- [Gambar Manual dan pengukuran langsung](manual-polygon-digitization.md)
+- [Mesin hitung spasial](spatial-engine.md)
 - [Beranda dan peta dasar](home-and-basemap.md)
+- [Kerangka, halaman Peta, dan lokasi](map-and-location.md)
 - [Design system](design-system/README.md)
 - [Ikon](design-system/icons.md)
 - [Komponen global](design-system/components.md)

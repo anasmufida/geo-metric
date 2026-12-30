@@ -30,6 +30,10 @@ abstract final class AppRadius {
   static const sheet = 28.0;
   // Bingkai peta.
   static const map = 36.0;
+  // Peta selebar layar di halaman Peta.
+  static const mapPage = 28.0;
+  // Panel di bawah peta.
+  static const panel = 36.0;
   // Bentuk kapsul untuk tombol, input, chip, dan tab.
   static const pill = 100.0;
 }

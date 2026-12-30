@@ -1,6 +1,8 @@
 # ADR-006: Luas dan keliling pada bidang TM-3
 
-**Status:** Proposed. Bahan diskusi, belum disetujui dan belum diterapkan.
+**Status:** Proposed. Belum disetujui.
+
+**Catatan implementasi, 29 Desember 2026:** Phase 04 memakai alternatif 2 di `core/geospatial`. Lihat [Mesin hitung spasial](../spatial-engine.md).
 
 ## Permasalahan
 

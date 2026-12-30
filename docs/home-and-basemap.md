@@ -18,25 +18,27 @@ Dokumen ini menjelaskan halaman Beranda dan peta dasar yang sudah ada di kode. D
 | `lib/core/map/map_config.dart` | Titik awal, zoom awal, kunci, User-Agent, ukuran cache, batas waktu |
 | `lib/core/map/network_tiles.dart` | Mengambil tile: batas waktu, cache, dan galat tanpa URL |
 | `lib/core/map/tile_failure.dart` | Daftar penyebab gagal dan cara mengenalinya |
-| `lib/features/home/presentation/pages/home_page.dart` | Susunan halaman dan navigasi bawah |
+| `lib/core/map/widgets/geo_map.dart`, `lib/core/map/map_load.dart` | Peta bersama dan tahap pemuatannya, sejak Phase 03 |
+| `lib/shared/widgets/map/map_footer.dart` | Pesan pemuatan dan kredit |
+| `lib/shared/widgets/sheets/option_sheet.dart` | Sheet pilihan, dipakai untuk peta dasar |
+| `lib/features/home/presentation/pages/guide_page.dart` | Halaman Bantuan: tujuan aplikasi, tiga langkah, dan keadaan lain |
+| `lib/features/home/presentation/pages/home_page.dart` | Susunan halaman |
 | `.../widgets/home_header.dart` | Logo, nama aplikasi, tombol bantuan |
-| `.../widgets/home_map_preview.dart` | Peta, keadaan pemuatan, kredit, tombol ganti peta |
-| `.../widgets/home_basemap_sheet.dart` | Pilihan peta dasar |
+| `.../widgets/home_map_preview.dart` | Bingkai peta, tombol lokasi, tombol ganti peta |
 | `.../widgets/home_action_cards.dart` | Kartu Foto Geotag dan Buat Bidang |
-| `.../widgets/home_unavailable_sheet.dart` | Pesan fitur belum tersedia |
 
-Pengaturan peta ada di `core/map`, bukan di `home`, supaya halaman Peta nanti memakainya tanpa mengimpor Beranda. Tes arsitektur menolak `core` yang mengimpor fitur.
+Pengaturan peta ada di `core/map`, bukan di `home`, supaya halaman Peta memakainya tanpa mengimpor Beranda. Navigasi bawah ada di `AppShell`, dijelaskan di [Kerangka, halaman Peta, dan lokasi](map-and-location.md). Tes arsitektur menolak `core` yang mengimpor fitur.
 
 ## Peta
 
-- **Titik awal** Pontianak, `-0.0263, 109.3425`, zoom 15. Ini nilai tetap, **bukan posisi pengguna**. Aplikasi belum memakai GPS dan tidak meminta izin lokasi.
+- **Titik awal** Pontianak, `-0.0263, 109.3425`, zoom 15. Ini nilai tetap, **bukan posisi pengguna**. Titik biru baru muncul setelah tombol lokasi ditekan dan posisi didapat. Caranya dijelaskan di [Posisi bersama Beranda dan Peta](map-and-location.md#posisi-bersama-beranda-dan-peta).
 - **Gerakan:** geser, cubit, dan ketuk dua kali. Putar dimatikan.
 - **Tinggi peta** mengikuti sisa layar, paling kecil 280. Halaman hanya bergulir jika isinya tidak muat. Menggeser di atas peta menggerakkan peta, jadi halaman digulir dari header atau kartu.
 - **`MapController`** dibuat sekali di State `HomeMapPreview` dan dilepas di `dispose`. Pengendali tidak dibuat ulang saat peta diganti.
 
 ## State
 
-`HomeMapPreview` memakai `setState`. Pilihan peta, status, dan pengendali hanya dipakai satu widget, jadi Riverpod dari [ADR-003](decisions/ADR-003-state-management.md) belum diperlukan. Bagian halaman lain tidak ikut disusun ulang. Pilihan tidak disimpan dan kembali ke OpenStreetMap saat aplikasi dibuka lagi.
+Status tile dan pengendali memakai `setState`, karena hanya dipakai satu widget. Pilihan peta dasar dipakai Beranda dan Peta, jadi sejak Phase 03 disimpan di `basemapProvider` (Riverpod). Pilihan tidak disimpan ke HP dan kembali ke OpenStreetMap saat aplikasi dibuka lagi.
 
 ## Ganti peta dasar
 
@@ -158,12 +160,28 @@ Kredit Esri memakai teks dari metadata World Imagery. Esri juga menyediakan daft
 |---|---|---|
 | Tidak ada tombol Layer | Tombol bulat 40 di kanan atas peta | Ganti peta diminta tersedia di Beranda |
 | Tidak ada kredit | Kapsul kredit, bentuknya dari 02.04 | Kewajiban penyedia |
-| Penanda "Lokasi saya ± 3 m" | Tidak ada | GPS belum ada, dan nilai palsu menyesatkan |
+| Penanda "Lokasi saya ± 3 m" selalu ada | Muncul setelah posisi didapat, dengan akurasi sebenarnya | Nilai palsu menyesatkan |
 | Peta contoh Bundaran HI | Pontianak | Titik awal yang disepakati sementara |
 | Tinggi peta 488 | Mengikuti layar | Ukuran HP berbeda-beda |
-| 02.08: baris "Citra satelit tidak muncul?" | Tidak ada | Halaman bantuannya belum dibuat |
+| 02.08: baris "Citra satelit tidak muncul?" | Tidak ada | Pesan kegagalan peta sudah menjelaskan masalahnya. Bantuan ada di Beranda |
 | 02.08: pilihan Satelit dan Jalan, Satelit terpilih | Hanya Jalan | Esri ditunda |
 | 02.08: tulisan pilihan 12 | 14 | Mudah dibaca dan ditekan |
+
+## Data tersimpan dan Bantuan
+
+Ditambahkan 30 Desember 2026.
+
+| Hal | Perilaku |
+|---|---|
+| Bidang dan titik foto | Tampil di peta Beranda. Menekannya membuka Detail |
+| Foto yang sudah menjadi sudut bidang | Tidak digambar di Beranda, supaya nama bidang tidak tertutup. Di Peta tetap tampil |
+| Letak awal peta | Diarahkan ke data tersimpan sekali saja. Peta yang sudah digeser tidak dipindahkan |
+| Tombol mata di halaman Peta | Ikut menyembunyikan titik foto di Beranda |
+| Bantuan | Menjelaskan urutan Foto patok, Jadikan bidang, Kirim laporan. Tombolnya membuka pilihan foto |
+
+Alurnya diuji di emulator Android: Bantuan, tiga foto, Buat Bidang, simpan, Beranda, laporan, dan foto penuh. Di simulator iOS baru Beranda kosong dan Bantuan yang diperiksa.
+
+Beranda membaca database sejak aplikasi dibuka. Jika pembacaannya gagal, peta tetap tampil tanpa data, dan pesan kesalahannya ada di Peta dan Riwayat.
 
 ## Pengujian
 
@@ -183,7 +201,7 @@ Kredit Esri memakai teks dari metadata World Imagery. Esri juga menyediakan daft
 | Esri dengan kunci yang sengaja salah | Pesan kunci tampil, sebelum disembunyikan | Deferred |
 | OSM ke Esri lalu kembali, setelah dicubit | Posisi dan zoom tetap, sebelum disembunyikan | Deferred |
 | Tile Esri asli | Deferred | Deferred |
-| Sheet hanya berisi OpenStreetMap | Pending Verification, lulus di tes otomatis | Pending Verification, lulus di tes otomatis |
+| Sheet hanya berisi OpenStreetMap | Berhasil, di Phase 03 | Berhasil, di Phase 03 |
 | Gulir halaman | Pending Verification, lulus di tes otomatis | Pending Verification, lulus di tes otomatis |
 
 Baris splash, sheet, tab, dan latar belakang diuji 28 Desember dan tidak diulang.

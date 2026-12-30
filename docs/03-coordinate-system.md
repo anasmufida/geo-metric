@@ -203,4 +203,4 @@ Pakai tipe `GeoCoordinate` dengan parameter bernama. Jangan mengirim dua `double
 
 ## Referensi
 
-[P-01] sampai [P-08]. Parameter, batas zona contoh, dan transformasi datum **terverifikasi**. Halaman EPSG yang dibuka hanya zona 46.2, 49.1, dan 54.1, bukan ke-16 zona. Angka perbandingan luas dihitung sendiri dengan deret Krüger.
+[P-01] sampai [P-08]. Parameter, batas zona contoh, dan transformasi datum **terverifikasi**. Ke-16 zona sudah dicocokkan dengan data EPSG pada Phase 04 [P-68]. Angka perbandingan luas dihitung sendiri dengan deret Krüger.

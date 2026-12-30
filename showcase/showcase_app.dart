@@ -11,6 +11,7 @@ import 'pages/feedback_page.dart';
 import 'pages/foundation_page.dart';
 import 'pages/icons_page.dart';
 import 'pages/inputs_page.dart';
+import 'pages/map_widgets_page.dart';
 import 'pages/navigation_page.dart';
 import 'pages/sheets_page.dart';
 import 'showcase_page.dart';
@@ -23,8 +24,9 @@ const showcasePages = <(String, String, Widget)>[
   ('Kartu', 'AppCard, AppListTile', CardsPage()),
   ('Input', 'AppTextField, AppCheckRow', InputsPage()),
   ('Navigasi', 'AppTopBar, AppTabBar, FloatingNavBar', NavigationPage()),
-  ('Sheet', 'AppBottomSheet, ConfirmSheet', SheetsPage()),
+  ('Sheet', 'AppBottomSheet, ConfirmSheet, OptionSheet', SheetsPage()),
   ('Status', 'StatusBanner, kosong, gagal, memuat', FeedbackPage()),
+  ('Peta', 'MapLabel, MapFooter', MapWidgetsPage()),
 ];
 
 // Aplikasi kecil untuk melihat dan mencoba semua komponen.

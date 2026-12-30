@@ -18,6 +18,7 @@ class AppTextField extends StatelessWidget {
     this.errorText,
     this.enabled = true,
     this.readOnly = false,
+    this.autocorrect = true,
     this.keyboardType,
     this.textInputAction,
     this.inputFormatters,
@@ -48,6 +49,9 @@ class AppTextField extends StatelessWidget {
 
   // Jika true, isi bisa disalin tetapi tidak bisa diubah.
   final bool readOnly;
+
+  // Jika false, keyboard tidak mengganti kata yang diketik.
+  final bool autocorrect;
 
   // Jenis keyboard, misalnya angka.
   final TextInputType? keyboardType;
@@ -109,6 +113,7 @@ class AppTextField extends StatelessWidget {
                 focusNode: focusNode,
                 enabled: enabled,
                 readOnly: readOnly,
+                autocorrect: autocorrect,
                 keyboardType: keyboardType,
                 textInputAction: textInputAction,
                 inputFormatters: inputFormatters,

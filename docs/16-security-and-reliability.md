@@ -118,8 +118,8 @@ Tidak satu pun titik di atas meninggalkan **data tanpa berkas**. Itulah inti [AD
 
 ## Yang belum terjawab
 
-1. Apakah foto di galeri memuat koordinat pada EXIF?
-2. Apakah data ikut backup akun Google?
+1. Apakah foto perlu disalin ke galeri? Sejak Phase 07 foto hanya ada di folder pribadi aplikasi, tanpa EXIF. Koordinatnya tetap terbaca di gambar.
+2. Apakah data ikut backup akun Google? Sejak Phase 06 pertanyaan ini nyata: `allowBackup` masih bawaan Android, sehingga `geometric.sqlite` bisa ikut dicadangkan. Di iOS, Application Support juga ikut cadangan perangkat. Sejak Phase 07 foto ada di folder yang sama, sehingga database dan foto harus diputuskan bersama. Pilihannya ada di [Penyimpanan foto](photo-storage.md#privasi-dan-cadangan). Menunggu keputusan.
 3. Berapa lama berkas ekspor sementara disimpan?
 
 ## Referensi

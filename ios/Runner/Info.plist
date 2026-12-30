@@ -26,6 +26,10 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>GeoMetric memakai kamera untuk mengambil foto geotag.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>GeoMetric memakai lokasi untuk menampilkan posisi Anda di peta dan mencatat titik foto geotag.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

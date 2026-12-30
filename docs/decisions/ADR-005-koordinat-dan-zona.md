@@ -1,6 +1,8 @@
 # ADR-005: WGS84 disimpan, satu zona TM-3 per bidang
 
-**Status:** Proposed. Bahan diskusi, belum disetujui dan belum diterapkan.
+**Status:** Proposed. Belum disetujui.
+
+**Catatan implementasi, 29 Desember 2026:** Phase 04 memakai alternatif 3 di `core/geospatial`. Zona dipilih dari tengah rentang bujur, dan bidang yang melintasi batas diberi tanda. Lihat [Mesin hitung spasial](../spatial-engine.md).
 
 ## Permasalahan
 

@@ -107,15 +107,15 @@ Setiap langkah menghasilkan sesuatu yang dapat ditunjukkan.
 | # | Isi | Bukti selesai | Bergantung |
 |---|---|---|---|
 | 0 | Version control dan versi SDK dikunci | Riwayat commit pertama | Keputusan Anda |
-| 1 | `core/geospatial` + unit test | T-01 sampai T-28 lulus | ADR-005, 006, 009, 010 |
-| 2 | Skema, repository | T-44, T-49 lulus | ADR-004, 011 |
-| 3 | Shell, tema, peta, Riwayat dengan data contoh | 01.01, 01.02, 18.01 | 2 |
-| 4 | Kamera beruntun | T-40, U01–U02 di HP | 2, 3 |
-| 5 | Gambar Manual | T-42 | 1, 3 |
-| 6 | Dari Titik Foto | T-41 | 4, 5 |
-| 7 | Hapus dan ganti nama | T-43, T-45 | 6 |
-| 8 | Laporan, PDF, KMZ, QR | T-46, T-47 | 6 |
-| 9 | Estimasi Objek | T-28, T-51 | 4 |
+| 1 | `core/geospatial` + unit test. ALG-01 sampai 08 selesai di Phase 04 | T-01 sampai T-24 lulus, T-23 menyusul di Phase 10. Offset (T-25 sampai T-28) lulus di Phase 11 | ADR-005, 006, 009, 010 |
+| 2 | Skema, repository. Bidang selesai di Phase 06, foto di Phase 07 | T-44 dan T-49 lulus | ADR-004, 011 |
+| 3 | Shell, tema, peta, Riwayat. Selesai, daftar bidang memakai data asli | 01.01, 01.02, 18.01 | 2 |
+| 4 | Kamera beruntun. Selesai di Phase 07, belum diuji di HP fisik | T-40 lulus, U01–U02 di HP belum | 2, 3 |
+| 5 | Gambar Manual. Menggambar selesai di Phase 05, menyimpan di Phase 06, tempel ke foto dan foto dokumentasi di Phase 09 | T-42 | 1, 3 |
+| 6 | Dari Titik Foto. Selesai di Phase 08, belum diuji di HP fisik | T-41 lulus | 4, 5 |
+| 7 | Hapus dan ganti nama. Bidang selesai di Phase 06, foto di Phase 07, foto yang dipakai bidang di Phase 08, melepas foto di Phase 09 | T-43 lulus, T-45 sebagian | 6 |
+| 8 | Laporan, PDF, KMZ, QR. Selesai di Phase 10, belum dibuka di Google Earth | T-46 lulus, T-47 sebagian | 6 |
+| 9 | Estimasi Objek. Kode selesai di Phase 11, ketelitian lapangan belum | T-28 lulus, T-51 dan T-52 menunggu Phase 12 | 4 |
 | 10 | Kondisi gagal, aksesibilitas, uji lapangan | T-50 sampai T-55 | Semua |
 
 **Mengapa algoritma dulu:** paling mudah diuji, tidak butuh HP, dan semua layar ukuran bergantung padanya.

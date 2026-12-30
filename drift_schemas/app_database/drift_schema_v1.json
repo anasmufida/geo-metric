@@ -1,0 +1,236 @@
+{
+  "_meta": {
+    "description": "This file contains a serialized version of schema entities for drift.",
+    "version": "1.3.0"
+  },
+  "options": {
+    "store_date_time_values_as_text": false
+  },
+  "entities": [
+    {
+      "id": 0,
+      "references": [],
+      "type": "table",
+      "data": {
+        "name": "parcels",
+        "was_declared_in_moor": true,
+        "columns": [
+          {
+            "name": "id",
+            "getter_name": "id",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": "NOT NULL PRIMARY KEY CHECK (length(id) > 0)",
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": [
+              "primary-key"
+            ]
+          },
+          {
+            "name": "name",
+            "getter_name": "name",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": "NOT NULL CHECK (length(trim(name)) > 0)",
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "method",
+            "getter_name": "method",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": "NOT NULL CHECK (method IN ('manual', 'photo'))",
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "epsg",
+            "getter_name": "epsg",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": "NOT NULL CHECK (epsg BETWEEN 23830 AND 23845)",
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "area_m2",
+            "getter_name": "areaM2",
+            "moor_type": "double",
+            "nullable": false,
+            "customConstraints": "NOT NULL CHECK (area_m2 > 0)",
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "perimeter_m",
+            "getter_name": "perimeterM",
+            "moor_type": "double",
+            "nullable": false,
+            "customConstraints": "NOT NULL CHECK (perimeter_m > 0)",
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "calc_version",
+            "getter_name": "calcVersion",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": "NOT NULL CHECK (length(calc_version) > 0)",
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "created_at",
+            "getter_name": "createdAt",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": "NOT NULL CHECK (created_at > 0)",
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "updated_at",
+            "getter_name": "updatedAt",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": "NOT NULL CHECK (updated_at >= created_at)",
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          }
+        ],
+        "is_virtual": false,
+        "without_rowid": false,
+        "constraints": [],
+        "strict": true
+      }
+    },
+    {
+      "id": 1,
+      "references": [
+        0
+      ],
+      "type": "table",
+      "data": {
+        "name": "parcel_vertices",
+        "was_declared_in_moor": true,
+        "columns": [
+          {
+            "name": "parcel_id",
+            "getter_name": "parcelId",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": "NOT NULL REFERENCES parcels(id) ON DELETE CASCADE",
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": [
+              {
+                "foreign_key": {
+                  "to": {
+                    "table": "parcels",
+                    "column": "id"
+                  },
+                  "initially_deferred": false,
+                  "on_update": null,
+                  "on_delete": "cascade"
+                }
+              }
+            ]
+          },
+          {
+            "name": "sequence",
+            "getter_name": "sequence",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": "NOT NULL CHECK (sequence >= 0)",
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "latitude",
+            "getter_name": "latitude",
+            "moor_type": "double",
+            "nullable": false,
+            "customConstraints": "NOT NULL CHECK (latitude BETWEEN -90 AND 90)",
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "longitude",
+            "getter_name": "longitude",
+            "moor_type": "double",
+            "nullable": false,
+            "customConstraints": "NOT NULL CHECK (longitude BETWEEN -180 AND 180)",
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          }
+        ],
+        "is_virtual": false,
+        "without_rowid": true,
+        "constraints": [
+          "PRIMARY KEY (parcel_id, sequence)"
+        ],
+        "strict": true,
+        "explicit_pk": [
+          "parcel_id",
+          "sequence"
+        ]
+      }
+    },
+    {
+      "id": 2,
+      "references": [
+        0
+      ],
+      "type": "index",
+      "data": {
+        "on": 0,
+        "name": "ix_parcels_created",
+        "sql": "CREATE INDEX IF NOT EXISTS ix_parcels_created ON parcels (created_at, id);",
+        "unique": false,
+        "columns": []
+      }
+    }
+  ],
+  "fixed_sql": [
+    {
+      "name": "parcels",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE TABLE IF NOT EXISTS \"parcels\" (\"id\" TEXT NOT NULL PRIMARY KEY CHECK (length(id) > 0), \"name\" TEXT NOT NULL CHECK (length(trim(name)) > 0), \"method\" TEXT NOT NULL CHECK (method IN ('manual', 'photo')), \"epsg\" INTEGER NOT NULL CHECK (epsg BETWEEN 23830 AND 23845), \"area_m2\" REAL NOT NULL CHECK (area_m2 > 0), \"perimeter_m\" REAL NOT NULL CHECK (perimeter_m > 0), \"calc_version\" TEXT NOT NULL CHECK (length(calc_version) > 0), \"created_at\" INTEGER NOT NULL CHECK (created_at > 0), \"updated_at\" INTEGER NOT NULL CHECK (updated_at >= created_at)) STRICT;"
+        }
+      ]
+    },
+    {
+      "name": "parcel_vertices",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE TABLE IF NOT EXISTS \"parcel_vertices\" (\"parcel_id\" TEXT NOT NULL REFERENCES parcels(id) ON DELETE CASCADE, \"sequence\" INTEGER NOT NULL CHECK (sequence >= 0), \"latitude\" REAL NOT NULL CHECK (latitude BETWEEN -90 AND 90), \"longitude\" REAL NOT NULL CHECK (longitude BETWEEN -180 AND 180), PRIMARY KEY (parcel_id, sequence)) WITHOUT ROWID, STRICT;"
+        }
+      ]
+    },
+    {
+      "name": "ix_parcels_created",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE INDEX IF NOT EXISTS ix_parcels_created ON parcels (created_at, id)"
+        }
+      ]
+    }
+  ]
+}

@@ -1,12 +1,13 @@
 # Struktur proyek Flutter
 
-Susunan tujuan, mengikuti [README.md](README.md). Belum ada folder yang dipindahkan.
+Susunan tujuan, mengikuti [README.md](README.md). Yang sudah ada tercatat di bagian [Keadaan kode sekarang](README.md#keadaan-kode-sekarang).
 
 ```text
 lib/
 ├── main.dart
 ├── app/                 widget paling atas, pekerjaan saat splash
 ├── core/
+│   ├── map/             peta dasar, GeoMap, skala peta
 │   ├── geospatial/      Dart murni: koordinat, zona, ukuran, validasi, offset
 │   ├── database/        buka DB, skema, migrasi
 │   ├── platform/        lokasi, orientasi, kamera, berkas, galeri
@@ -16,11 +17,11 @@ lib/
 │   ├── theme/           AppTheme, AppColors, AppTypography, app_dimens.dart, app_effects.dart
 │   └── error/           Failure
 ├── shared/
-│   └── widgets/         buttons, inputs, navigation, cards, sheets, feedback, icons
+│   └── widgets/         buttons, inputs, navigation, cards, sheets, feedback, map, icons
 └── features/
     ├── splash/          presentation
     ├── home/            presentation
-    ├── map/             GeoMap, pin, layer bidang, kontrol
+    ├── map/             halaman Peta dan panel
     ├── geotag/          data, domain, presentation
     ├── parcel/          data, domain, presentation
     ├── history/         presentation
@@ -126,14 +127,17 @@ Tidak semua feature butuh tiga lapisan. `home`, `map`, dan `history` cukup prese
 
 | Modul | Tanggung jawab | Boleh memakai | API publik |
 |---|---|---|---|
-| core/geospatial | Semua ALG-01 sampai ALG-09 | proj4dart saja | `measure`, `validate`, `locate`, `centerOf`, `offset`, `Tm3Zone` |
+| core/geospatial | ALG-01 sampai ALG-08. ALG-09 menyusul | `dart:math` saja | `Tm3Zone`, `Tm3Transformer`, `SimplePolygon`, `polygonArea`, `polygonPerimeter`, `locatePoint`, `polygonCentroid` |
 | core/theme | Token dan tema aplikasi | Flutter saja | `AppTheme`, `AppColors`, `AppTypography`, isi `app_dimens.dart` (`AppSpacing`, `AppRadius`, `AppSizes`), isi `app_effects.dart` (`AppShadows`, `AppGradients`, `AppMotion`) |
 | core/constants | Daftar lokasi ikon | Tidak ada | `AppIcons` |
+| core/map | Peta bersama | flutter_map, latlong2, core/theme | `GeoMap`, `UserLocationLayer`, `BasemapType`, `MapScale` |
+| core/providers | State bersama lintas fitur | core lain, Riverpod | `currentLocationProvider`, `basemapProvider`, `LocateOnMap` |
+| core/database | Tabel, query, dan kode kesalahan SQLite | Drift, sqlite3, path_provider | `AppDatabase`, `ParcelDao`, `DatabaseFailure` |
 | core/platform | Pembungkus plugin | Plugin | Kontrak dan implementasinya |
 | features/geotag | Titik foto dan sesi kamera | core, shared | `PhotoPoint`, `PhotoPointRepository` |
-| features/parcel | Sketsa dan bidang | core, shared, `PhotoPoint`, map | `Parcel`, `ParcelRepository` |
-| features/map | Tampilan peta | core, shared | `GeoMap` menerima data, tidak mengambil sendiri |
-| features/history | Daftar dan hapus | geotag, parcel | - |
+| features/parcel | Sketsa dan bidang | core, shared, `PhotoPoint` | `Parcel`, `ParcelRepository`, `ParcelDigitizePage`, `PhotoPolygonPage`, `ParcelDetailPage` |
+| features/map | Halaman Peta dan panel | core, shared | `MapPage` |
+| features/history | Daftar hasil survei. Hapus ada di Detail milik `parcel` | geotag, parcel | `HistoryPage` |
 | features/report | PDF, KMZ, QR | geotag, parcel | `ExportParcel` |
 
 `parcel` mengenal `geotag`, tetapi tidak sebaliknya. Menghapus tautan saat foto dihapus ditangani foreign key, sehingga `geotag` tidak perlu mengenal `parcel`.

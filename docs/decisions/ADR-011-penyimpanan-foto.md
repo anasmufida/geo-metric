@@ -2,6 +2,8 @@
 
 **Status:** Pending Validation. Bahan diskusi, belum disetujui dan belum diterapkan.
 
+**Catatan Phase 07:** sebagai keputusan implementasi sementara, foto bertulisan disimpan di folder pribadi aplikasi saja, tanpa salinan galeri dan tanpa foto asli. Lihat [Penyimpanan foto](../photo-storage.md). Keputusan ini masih menunggu persetujuan.
+
 ## Permasalahan
 
 Di mana foto asli disimpan?

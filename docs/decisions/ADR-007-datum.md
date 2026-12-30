@@ -1,6 +1,8 @@
 # ADR-007: DGN95 dianggap sama dengan WGS84
 
-**Status:** Pending Validation. Bahan diskusi, belum disetujui dan belum diterapkan.
+**Status:** Pending Validation. Belum disetujui.
+
+**Catatan implementasi, 29 Desember 2026:** Phase 04 memakai alternatif 1. Perubahan ketiga PMNA 3/1997 sudah dibaca dan tidak menyentuh Pasal 3 [P-69]. Lihat [Mesin hitung spasial](../spatial-engine.md).
 
 ## Permasalahan
 
