@@ -32,6 +32,9 @@ final photoCandidates = [
       number: index + 1,
       name: 'Titik foto ${index + 1}',
       position: position,
+      accuracy: 3.4,
+      capturedAt: sampleTime.add(Duration(minutes: index + 1)),
+      fileName: '${photoId(index + 1)}.jpg',
     ),
 ];
 
@@ -47,7 +50,11 @@ NewParcel photoParcel({
     for (final number in numbers)
       ParcelCorner(
         position: photoCorners[number - 1],
-        source: PhotoSource(photoId(number)),
+        source: PhotoSource(
+          photoId(number),
+          accuracy: 3.4,
+          capturedAt: sampleTime.add(Duration(minutes: number)),
+        ),
       ),
   ],
 );

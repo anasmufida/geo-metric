@@ -10,18 +10,22 @@ import '../photo_choice.dart';
 // Sheet untuk memilih satu dari beberapa penanda yang bertumpuk.
 class PhotoChoiceSheet extends StatelessWidget {
   // Dibuka lewat show.
-  const PhotoChoiceSheet._(this.choices);
+  const PhotoChoiceSheet._(this.choices, this.chosenHint);
 
   // Titik yang penandanya bertumpuk.
   final List<PhotoChoice> choices;
 
+  // Akibat menekan titik yang sudah dipilih.
+  final String chosenHint;
+
   // Membuka sheet. Hasilnya identitas foto, atau null jika batal.
   static Future<String?> show(
     BuildContext context,
-    List<PhotoChoice> choices,
-  ) => AppBottomSheet.show(
+    List<PhotoChoice> choices, {
+    String chosenHint = 'Tekan untuk melepas',
+  }) => AppBottomSheet.show(
     context: context,
-    builder: (_) => PhotoChoiceSheet._(choices),
+    builder: (_) => PhotoChoiceSheet._(choices, chosenHint),
   );
 
   // Menyusun daftar titik.
@@ -43,10 +47,9 @@ class PhotoChoiceSheet extends StatelessWidget {
           AppListTile(
             icon: AppIcons.cameraBoldDuotone,
             title: choice.name,
-            // Titik yang sudah dipilih akan dilepas.
             subtitle: choice.order == null
                 ? choice.status
-                : '${choice.status} · Tekan untuk melepas',
+                : '${choice.status} · $chosenHint',
             onTap: () => AppBottomSheet.close(context, choice.photoId),
           ),
       ],

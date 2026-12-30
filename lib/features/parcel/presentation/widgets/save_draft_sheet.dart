@@ -18,6 +18,8 @@ Future<bool> showSaveDraftSheet(
   required ParcelMethod method,
   required PolygonDraft draft,
   required DraftMeasured measured,
+  // Identitas foto dokumentasi yang dipilih pengguna.
+  required Set<String> documentation,
 }) => showParcelNameSheet(
   context,
   title: 'Simpan bidang',
@@ -26,6 +28,12 @@ Future<bool> showSaveDraftSheet(
       'keliling ${lengthText(measured.perimeter)}.',
   submitLabel: 'Simpan bidang',
   onSubmit: (name) => repository.save(
-    NewParcel(id: parcelId, name: name, method: method, corners: draft.corners),
+    NewParcel(
+      id: parcelId,
+      name: name,
+      method: method,
+      corners: draft.corners,
+      documentation: documentation,
+    ),
   ),
 );

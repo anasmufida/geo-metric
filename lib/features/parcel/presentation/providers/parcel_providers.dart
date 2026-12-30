@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/providers/database_provider.dart';
 import '../../data/repositories/drift_parcel_repository.dart';
+import '../../domain/models/documentation_photo.dart';
 import '../../domain/models/parcel.dart';
 import '../../domain/repositories/parcel_repository.dart';
 
@@ -30,6 +31,13 @@ final parcelProvider = StreamProvider.autoDispose.family<Parcel?, String>(
   (ref, id) => ref.watch(parcelRepositoryProvider).watchById(id),
   retry: _noRetry,
 );
+
+// Foto dokumentasi satu bidang, hanya dibaca oleh halaman Detail.
+final documentationProvider = StreamProvider.autoDispose
+    .family<List<DocumentationPhoto>, String>(
+      (ref, id) => ref.watch(parcelRepositoryProvider).watchDocumentation(id),
+      retry: _noRetry,
+    );
 
 // Membuka ulang database setelah gagal. Semua daftar ikut dibaca ulang.
 void reopenParcels(WidgetRef ref) => ref.invalidate(appDatabaseProvider);

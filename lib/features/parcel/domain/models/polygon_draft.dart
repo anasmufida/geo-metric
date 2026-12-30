@@ -37,6 +37,7 @@ class VertexEdit {
   const VertexEdit({
     required this.vertexId,
     required this.position,
+    required this.source,
     required this.isDragging,
   });
 
@@ -45,6 +46,9 @@ class VertexEdit {
 
   // Letak pratinjau.
   final GeographicCoordinate position;
+
+  // Asal letak pratinjau. Baru menggantikan asal sudut setelah diterapkan.
+  final VertexSource source;
 
   // True saat sudut diseret langsung, false saat halaman Edit posisi terbuka.
   final bool isDragging;
@@ -80,7 +84,7 @@ class PolygonDraft {
         DraftVertex(
           id: vertex.id,
           position: edit!.position,
-          source: vertex.source,
+          source: edit!.source,
         )
       else
         vertex,
@@ -96,6 +100,13 @@ class PolygonDraft {
     for (final DraftVertex(:position, :source) in vertices)
       ParcelCorner(position: position, source: source),
   ];
+
+  // Jumlah sudut yang tampil yang letaknya disalin dari foto.
+  int get photoCount =>
+      vertices.where((vertex) => vertex.source is PhotoSource).length;
+
+  // Jumlah sudut yang letaknya perkiraan, bukan posisi HP.
+  int get estimateCount => estimatesIn(vertices.map((v) => v.source));
 
   // Tanda ada perubahan yang bisa diurungkan.
   bool get canUndo => history.isNotEmpty;

@@ -11,6 +11,7 @@ import '../../domain/models/parcel_method.dart';
 import '../../domain/models/polygon_draft.dart';
 import '../draft_text.dart';
 import '../parcel_text.dart';
+import 'documentation_field.dart';
 import 'metrics_card.dart';
 
 // Isi di bawah peta saat meninjau draf yang sudah sah.
@@ -40,7 +41,7 @@ class ReviewPanel extends StatelessWidget {
   // Aksi membuang draf.
   final VoidCallback onDiscard;
 
-  // Menyusun status, ukuran, keterangan, dan tombol buang.
+  // Menyusun status, ukuran, keterangan, foto, dan tombol buang.
   @override
   Widget build(BuildContext context) {
     final (continueLabel, discardLabel) = switch (method) {
@@ -61,10 +62,16 @@ class ReviewPanel extends StatelessWidget {
             (hectareText(measured.area), methodText(method)),
             (
               'TM-3 ${measured.zone.code}',
-              precisionText(method, draft.vertices.length),
+              precisionText(
+                method,
+                vertexCount: draft.vertices.length,
+                photoCount: draft.photoCount,
+                estimateCount: draft.estimateCount,
+              ),
             ),
           ],
         ),
+        DocumentationField(method: method),
         if (measured.crossesBoundary)
           StatusBanner(
             tone: StatusTone.info,
@@ -73,7 +80,11 @@ class ReviewPanel extends StatelessWidget {
                 'Semua titik dihitung di zona ${measured.zone.code}.',
           ),
         Text(
-          estimateText(method),
+          estimateText(
+            method,
+            photoCount: draft.photoCount,
+            estimateCount: draft.estimateCount,
+          ),
           style: Theme.of(
             context,
           ).textTheme.bodySmall?.copyWith(color: AppColors.muted),

@@ -11,11 +11,19 @@ import 'metrics_card.dart';
 
 // Isi di bawah peta saat menggambar atau menyeret sudut.
 class DrawingPanel extends StatelessWidget {
-  // Kedua data wajib dikirim.
-  const DrawingPanel({super.key, required this.draft, required this.onUndo});
+  // Semua data wajib dikirim.
+  const DrawingPanel({
+    super.key,
+    required this.draft,
+    required this.deletedOrders,
+    required this.onUndo,
+  });
 
   // Draf yang sedang digambar.
   final PolygonDraft draft;
+
+  // Urutan sudut yang foto asalnya dihapus setelah ditempelkan.
+  final List<int> deletedOrders;
 
   // Aksi tombol Urungkan.
   final VoidCallback onUndo;
@@ -23,7 +31,10 @@ class DrawingPanel extends StatelessWidget {
   // Menyusun pesan, ukuran, tombol, dan petunjuk.
   @override
   Widget build(BuildContext context) {
-    final problem = problemText(draft.check);
+    final problem = deletedOrders.isEmpty
+        ? problemText(draft.check)
+        : 'Foto asal titik ${deletedOrders.join(', ')} sudah dihapus. '
+              'Geser titiknya, atau tempelkan ke foto lain.';
     final isDragging = draft.edit != null;
     final moved = draft.movedDistance;
     return Column(

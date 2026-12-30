@@ -259,10 +259,14 @@ void main() {
       }
       expect(find.textContaining('Batas resmi perlu'), findsOneWidget);
       expect(find.textContaining('tersimpan di HP'), findsNothing);
-      // Fitur yang belum ada tidak ditawarkan.
-      for (final text in ['Ekspor', 'laporan', 'foto', 'versi rumus']) {
-        expect(find.textContaining(text), findsNothing, reason: text);
+      // Laporan dan ekspor masing-masing punya satu pintu masuk.
+      for (final text in ['Lihat laporan', 'Ekspor & Bagikan']) {
+        expect(find.text(text), findsOneWidget, reason: text);
       }
+      expect(find.textContaining('versi rumus'), findsNothing);
+      // Dokumentasi masih kosong dan tidak dihitung sebagai titik.
+      expect(find.text('Belum ada foto yang ditautkan.'), findsOneWidget);
+      expect(find.text('Asal titik'), findsNothing);
       // Semua nomor terlihat dan tidak tertutup tombol atau kredit.
       expect(find.byType(VertexPin), findsNWidgets(4));
       final covers = [

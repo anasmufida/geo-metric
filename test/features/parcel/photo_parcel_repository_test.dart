@@ -7,6 +7,8 @@ import 'package:geo_metric/features/geotag/domain/models/photo_failure.dart';
 import 'package:geo_metric/features/parcel/data/repositories/drift_parcel_repository.dart';
 import 'package:geo_metric/features/parcel/domain/models/parcel.dart';
 import 'package:geo_metric/features/parcel/domain/models/parcel_failure.dart';
+import 'package:geo_metric/features/parcel/domain/models/new_parcel.dart';
+import 'package:geo_metric/features/parcel/domain/models/parcel_corner.dart';
 import 'package:geo_metric/features/parcel/domain/models/parcel_method.dart';
 import 'package:geo_metric/features/parcel/domain/models/vertex_source.dart';
 
@@ -59,6 +61,44 @@ void main() {
     parcel.summary.updatedAt,
     parcel.vertices.join(';'),
   );
+
+  group('estimasi objek', () {
+    test('sudut memakai letak objek dan tetap dikenali', () async {
+      final photo = newEstimate(9);
+      final saved = await photos.save(photo, sampleImage);
+      await parcels.save(
+        NewParcel(
+          id: 'estimasi',
+          name: 'Kebun Estimasi',
+          method: ParcelMethod.photo,
+          corners: [
+            ParcelCorner(
+              position: saved.position,
+              source: PhotoSource(
+                saved.id,
+                method: saved.method,
+                accuracy: saved.accuracy,
+                capturedAt: saved.capturedAt,
+              ),
+            ),
+            for (final corner in photoParcel().corners.sublist(1)) corner,
+          ],
+        ),
+      );
+      final before = (await read('estimasi'))!;
+      expect(before.vertices.first, photo.estimate!.target);
+      expect(before.vertices.first, isNot(photo.fix.position));
+      final area = before.summary.measurement.area;
+      // Setelah fotonya dihapus, sudutnya tidak dikira hasil GPS.
+      await photos.delete(saved.id);
+      final after = (await read('estimasi'))!;
+      final source = after.corners.first.source as PhotoSource;
+      expect((source.photoId, source.isEstimate), (null, true));
+      expect((after.corners[1].source as PhotoSource).isEstimate, isFalse);
+      expect(after.vertices.first, photo.estimate!.target);
+      expect(after.summary.measurement.area, area);
+    });
+  });
 
   group('menyimpan', () {
     test('urutan, letak, asal, dan ukuran kembali persis sama', () async {
@@ -229,7 +269,9 @@ void main() {
     await parcels.save(photoParcel());
     await database.customStatement(
       "UPDATE parcel_vertices SET source_type = 'manual', "
-      'source_photo_id = NULL WHERE sequence = 1',
+      'source_photo_id = NULL, source_method = NULL, '
+      'source_accuracy_m = NULL, '
+      'source_captured_at = NULL WHERE sequence = 1',
     );
     await expectLater(read('a'), throwsA(ParcelFailure.damaged));
   });

@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:latlong2/latlong.dart';
 
 import '../../../../core/constants/app_icons.dart';
 import '../../../../core/map/basemap.dart';
@@ -23,14 +24,18 @@ import '../../../../shared/widgets/map/map_label.dart';
 import '../../../../shared/widgets/map/map_scale_label.dart';
 import '../../../../shared/widgets/navigation/app_top_bar.dart';
 import '../../../../shared/widgets/sheets/confirm_sheet.dart';
+import '../../../geotag/domain/models/photo_method.dart';
+import '../../../geotag/presentation/widgets/photo_pin.dart';
+import '../../domain/models/documentation_photo.dart';
 import '../../domain/models/parcel.dart';
 import '../../domain/models/parcel_failure.dart';
-import '../../domain/models/parcel_method.dart';
 import '../../domain/models/photo_candidate.dart';
+import '../../domain/models/vertex_source.dart';
 import '../parcel_text.dart';
 import '../providers/parcel_providers.dart';
 import '../providers/photo_draft_provider.dart';
 import '../widgets/parcel_detail_panel.dart';
+import '../widgets/parcel_documentation.dart';
 import '../widgets/parcel_name_sheet.dart';
 import '../widgets/parcel_sources.dart';
 import '../widgets/saved_parcel_layer.dart';
@@ -49,6 +54,8 @@ class ParcelDetailPage extends ConsumerStatefulWidget {
     required this.onOpenMap,
     required this.onOpenHistory,
     required this.onOpenPhoto,
+    required this.onOpenReport,
+    required this.onExport,
   });
 
   // Identitas bidang yang dibuka.
@@ -75,6 +82,12 @@ class ParcelDetailPage extends ConsumerStatefulWidget {
   // Aksi membuka titik foto asal, dengan identitasnya.
   final ValueChanged<String> onOpenPhoto;
 
+  // Aksi membuka laporan bidang ini.
+  final VoidCallback onOpenReport;
+
+  // Aksi membuka pilihan ekspor bidang ini.
+  final VoidCallback onExport;
+
   // Membuat tempat menyimpan pengendali peta.
   @override
   ConsumerState<ParcelDetailPage> createState() => _ParcelDetailPageState();
@@ -93,8 +106,11 @@ class _ParcelDetailPageState extends ConsumerState<ParcelDetailPage> {
   // Pengendali kamera peta.
   final _map = MapController();
 
-  // Tanda kamera sudah diarahkan ke bidang.
-  var _isFitted = false;
+  // Tinggi peta saat kamera terakhir diarahkan ke bidang.
+  double? _fittedHeight;
+
+  // Kamera hasil pengarahan terakhir. Null jika belum pernah diarahkan.
+  MapCamera? _fittedCamera;
 
   // Bidang yang sedang dihapus. Tetap tampil sampai halaman tertutup.
   Parcel? _deleting;
@@ -109,12 +125,20 @@ class _ParcelDetailPageState extends ConsumerState<ParcelDetailPage> {
     super.dispose();
   }
 
-  // Menampilkan seluruh bidang, sekali saja setelah peta punya ukuran.
-  void _fitOnce(Parcel parcel, double top) {
-    if (_isFitted) return;
-    _isFitted = true;
+  // Menampilkan seluruh bidang setiap kali tinggi peta berubah.
+  // Panel meninggi saat daftar fotonya selesai dibaca.
+  void _fitTo(Parcel parcel, double top, double height) {
+    if (_fittedHeight == height) return;
+    _fittedHeight = height;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
+      final fitted = _fittedCamera;
+      final camera = _map.camera;
+      // Peta yang sudah digeser pengguna dibiarkan di tempatnya.
+      if (fitted != null &&
+          (camera.center != fitted.center || camera.zoom != fitted.zoom)) {
+        return;
+      }
       fitPoints(
         _map,
         outlineOf(parcel),
@@ -126,6 +150,7 @@ class _ParcelDetailPageState extends ConsumerState<ParcelDetailPage> {
         ),
         maxZoom: widget.basemap.maxZoom,
       );
+      _fittedCamera = _map.camera;
     });
   }
 
@@ -239,7 +264,9 @@ class _ParcelDetailPageState extends ConsumerState<ParcelDetailPage> {
       MediaQuery.paddingOf(context).top + AppSpacing.s4,
       AppSpacing.s12,
     );
-    _fitOnce(parcel, top);
+    final photoCount = parcel.corners
+        .where((corner) => corner.source is PhotoSource)
+        .length;
     return LayoutBuilder(
       builder: (context, constraints) => Column(
         spacing: AppSpacing.s8,
@@ -247,7 +274,12 @@ class _ParcelDetailPageState extends ConsumerState<ParcelDetailPage> {
           Expanded(
             child: ClipRRect(
               borderRadius: BorderRadius.circular(AppRadius.mapPage),
-              child: _mapView(parcel, top),
+              child: LayoutBuilder(
+                builder: (context, area) {
+                  _fitTo(parcel, top, area.maxHeight);
+                  return _mapView(parcel, top);
+                },
+              ),
             ),
           ),
           ConstrainedBox(
@@ -260,9 +292,22 @@ class _ParcelDetailPageState extends ConsumerState<ParcelDetailPage> {
               failure: _failure,
               onRename: _deleting == null ? () => _rename(parcel) : null,
               onDelete: _deleting == null ? () => _delete(parcel) : null,
-              sources: parcel.summary.method == ParcelMethod.photo
-                  ? _sources(parcel)
+              onOpenReport: _deleting == null
+                  ? () => _leaveFor(widget.onOpenReport)
                   : null,
+              onExport: _deleting == null
+                  ? () => _leaveFor(widget.onExport)
+                  : null,
+              photoCount: photoCount,
+              estimateCount: estimatesIn(
+                parcel.corners.map((corner) => corner.source),
+              ),
+              documentation: ParcelDocumentation(
+                parcelId: parcel.summary.id,
+                onOpenPhoto: _deleting == null ? _openPhoto : null,
+              ),
+              // Gambar Manual juga bisa punya sudut dari foto.
+              sources: photoCount > 0 ? _sources(parcel) : null,
             ),
           ),
         ],
@@ -283,8 +328,12 @@ class _ParcelDetailPageState extends ConsumerState<ParcelDetailPage> {
   );
 
   // Tekanan ganda tidak membuka dua halaman.
-  void _openPhoto(String photoId) {
-    if (ModalRoute.of(context)?.isCurrent ?? true) widget.onOpenPhoto(photoId);
+  void _openPhoto(String photoId) =>
+      _leaveFor(() => widget.onOpenPhoto(photoId));
+
+  // Menjalankan aksi hanya saat halaman ini yang paling atas.
+  void _leaveFor(VoidCallback action) {
+    if (ModalRoute.of(context)?.isCurrent ?? true) action();
   }
 
   // Menyusun peta dengan batas dan nomor sudut.
@@ -298,6 +347,8 @@ class _ParcelDetailPageState extends ConsumerState<ParcelDetailPage> {
       initialCenter: outline.first,
       layers: [
         SavedParcelLayer(parcels: [parcel]),
+        // Nomor sudut digambar setelahnya, supaya tidak tertutup foto.
+        _documentationLayer(parcel),
         MarkerLayer(
           markers: [
             for (final (index, point) in outline.indexed)
@@ -316,6 +367,40 @@ class _ParcelDetailPageState extends ConsumerState<ParcelDetailPage> {
         ),
       ],
       overlay: (context, load, retry) => _overlay(parcel, top, load, retry),
+    );
+  }
+
+  // Menyusun penanda foto dokumentasi yang letaknya bukan sudut bidang.
+  Widget _documentationLayer(Parcel parcel) {
+    final corners = {
+      for (final corner in parcel.corners)
+        if (corner.source case PhotoSource(:final photoId?)) photoId,
+    };
+    final photos =
+        ref.watch(documentationProvider(parcel.summary.id)).value ??
+        const <DocumentationPhoto>[];
+    return MarkerLayer(
+      markers: [
+        for (final photo in photos)
+          if (!corners.contains(photo.photoId))
+            Marker(
+              key: ValueKey(photo.photoId),
+              point: LatLng(photo.position.latitude, photo.position.longitude),
+              width: PhotoPin.touchSize,
+              height: PhotoPin.touchSize,
+              child: PhotoPin(
+                label: '${photo.name}, foto dokumentasi',
+                badge: '${photo.number}',
+                isEstimate: photo.method == PhotoMethod.offset,
+                color: photo.method == PhotoMethod.offset
+                    ? AppColors.accent
+                    : AppColors.success,
+                onTap: _deleting == null
+                    ? () => _openPhoto(photo.photoId)
+                    : null,
+              ),
+            ),
+      ],
     );
   }
 

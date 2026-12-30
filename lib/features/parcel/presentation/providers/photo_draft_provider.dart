@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../geotag/presentation/providers/photo_providers.dart';
 import '../../domain/models/photo_candidate.dart';
 import '../../domain/models/polygon_draft.dart';
-import '../../domain/models/vertex_source.dart';
 
 // Titik foto yang bisa dipilih. Data yang tidak dipakai bidang tidak diteruskan.
 final photoCandidatesProvider =
@@ -18,6 +17,10 @@ final photoCandidatesProvider =
                   number: photo.number,
                   name: photo.name,
                   position: photo.position,
+                  method: photo.method,
+                  accuracy: photo.accuracy,
+                  capturedAt: photo.capturedAt,
+                  fileName: photo.fileName,
                 ),
             ]),
           ),
@@ -44,7 +47,7 @@ class PhotoDraftController extends Notifier<PolygonDraft> {
         id: state.nextId,
         // Letaknya disalin sekarang, tidak dibaca lagi dari titik foto.
         position: photo.position,
-        source: PhotoSource(photo.photoId),
+        source: photo.asSource,
       ),
     ], nextId: state.nextId + 1);
   }

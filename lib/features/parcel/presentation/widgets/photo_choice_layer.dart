@@ -36,9 +36,12 @@ class PhotoChoiceLayer extends StatelessWidget {
             badge: '${choice.order ?? '+'}',
             color: choice.isDeleted
                 ? AppColors.error
-                : choice.order == null
-                ? AppColors.success
-                : AppColors.gps,
+                : choice.order != null
+                ? AppColors.gps
+                : choice.isEstimate
+                ? AppColors.accent
+                : AppColors.success,
+            isEstimate: choice.isEstimate,
             isSelected: choice.order != null,
             onTap: onTap == null ? null : () => onTap!(choice.photoId),
           ),

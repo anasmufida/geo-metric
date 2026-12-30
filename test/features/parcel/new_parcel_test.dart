@@ -92,8 +92,18 @@ void main() {
     const three = PhotoSource('3');
     final parcel = build(ParcelMethod.photo, [one, two, three]);
     expect([for (final c in parcel.corners) c.source], [one, two, three]);
+    // Sudut Gambar Manual boleh ditempelkan ke foto, sebagian atau semuanya.
+    for (final sources in [
+      [manual, manual, one],
+      [one, two, three],
+    ]) {
+      final mixed = build(ParcelMethod.manual, sources);
+      expect(mixed.method, ParcelMethod.manual);
+      expect([for (final c in mixed.corners) c.source], sources);
+    }
     for (final (method, sources) in [
-      (ParcelMethod.manual, [manual, manual, one]),
+      (ParcelMethod.manual, [manual, one, one]),
+      (ParcelMethod.manual, [manual, manual, const PhotoSource(null)]),
       (ParcelMethod.photo, [one, two, manual]),
       // Foto yang sama dua kali.
       (ParcelMethod.photo, [one, two, one]),
@@ -105,5 +115,24 @@ void main() {
         throwsA(ParcelFailure.invalidSource),
       );
     }
+  });
+
+  test('foto dokumentasi terpisah dari asal sudut dan tidak bisa diubah', () {
+    final chosen = {'foto-1'};
+    final parcel = NewParcel(
+      id: 'a',
+      name: 'Kebun',
+      method: ParcelMethod.manual,
+      corners: newParcel().corners,
+      documentation: chosen,
+    );
+    chosen.clear();
+    expect(parcel.documentation, {'foto-1'});
+    expect(parcel.documentation.clear, throwsUnsupportedError);
+    expect(
+      parcel.corners.map((corner) => corner.source),
+      everyElement(const ManualSource()),
+    );
+    expect(newParcel().documentation, isEmpty);
   });
 }

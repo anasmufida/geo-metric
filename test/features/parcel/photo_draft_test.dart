@@ -47,7 +47,8 @@ void main() {
       select([2]);
       final vertex = draft().vertices.single;
       expect(vertex.position, cornerB);
-      expect(vertex.source, PhotoSource(photoId(2)));
+      expect(vertex.source, photoCandidates[1].asSource);
+      expect((vertex.source as PhotoSource).accuracy, 3.4);
     });
 
     test('foto yang sama tidak masuk dua kali', () {
@@ -143,6 +144,9 @@ void main() {
             latitude: latitude,
             longitude: longitude,
           ),
+          accuracy: 3.4,
+          capturedAt: sampleTime,
+          fileName: '${photoId(number)}.jpg',
         );
 
     test('dua foto di tempat yang sama ditolak setelah dipilih', () {

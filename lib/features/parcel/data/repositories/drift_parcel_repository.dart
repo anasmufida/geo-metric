@@ -1,5 +1,6 @@
 import '../../../../core/database/app_database.dart';
 import '../../../../core/database/daos/parcel_dao.dart';
+import '../../domain/models/documentation_photo.dart';
 import '../../domain/models/new_parcel.dart';
 import '../../domain/models/parcel.dart';
 import '../../domain/models/parcel_failure.dart';
@@ -21,7 +22,11 @@ class DriftParcelRepository implements ParcelRepository {
   // Baris disiapkan sebelum transaksi, supaya transaksinya singkat.
   @override
   Future<void> save(NewParcel parcel) => _guard(
-    () => _dao.insertParcel(parcelRow(parcel, _clock()), vertexRows(parcel)),
+    () => _dao.insertParcel(
+      parcelRow(parcel, _clock()),
+      vertexRows(parcel),
+      documentation: documentationRows(parcel.id, parcel.documentation),
+    ),
   );
 
   @override
@@ -43,6 +48,22 @@ class DriftParcelRepository implements ParcelRepository {
   );
 
   @override
+  Future<ParcelRecord?> read(String id) async {
+    try {
+      final (outline, photos) = await _dao.readRecord(id);
+      final parcel = parcelsFrom(outline).firstOrNull;
+      return parcel == null
+          ? null
+          : (
+              parcel: parcel,
+              documentation: [...photos.map(documentationPhoto)],
+            );
+    } catch (error) {
+      throw parcelFailure(error);
+    }
+  }
+
+  @override
   Future<void> rename(String id, String name) => _guard(() async {
     final changed = await _dao.renameParcelById(
       NewParcel.checkName(name),
@@ -55,6 +76,27 @@ class DriftParcelRepository implements ParcelRepository {
   // Bidang yang sudah tidak ada dianggap berhasil dihapus.
   @override
   Future<void> delete(String id) => _guard(() => _dao.deleteParcelById(id));
+
+  @override
+  Stream<List<DocumentationPhoto>> watchDocumentation(String parcelId) =>
+      _watch(
+        _dao.parcelDocumentation(parcelId).watch(),
+        (rows) => List.unmodifiable(rows.map(documentationPhoto)),
+      );
+
+  @override
+  Future<void> addDocumentation(String parcelId, Set<String> photoIds) =>
+      _guard(
+        () => _dao.insertDocumentation(
+          parcelId,
+          documentationRows(parcelId, photoIds),
+        ),
+      );
+
+  // Foto yang sudah terlepas dianggap berhasil dilepas.
+  @override
+  Future<void> removeDocumentation(String parcelId, String photoId) =>
+      _guard(() => _dao.deleteDocumentation(parcelId, photoId));
 
   // Menyamakan bentuk kegagalan sebelum keluar dari lapisan data.
   Future<void> _guard(Future<void> Function() action) async {

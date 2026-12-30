@@ -15,6 +15,7 @@ class NewParcel {
     required this.method,
     required this.measurement,
     required this.corners,
+    required this.documentation,
   });
 
   // Memeriksa nama dan batas, lalu mengukur batas yang sama.
@@ -23,6 +24,8 @@ class NewParcel {
     required String name,
     required ParcelMethod method,
     required List<ParcelCorner> corners,
+    // Identitas foto dokumentasi yang dipilih pengguna.
+    Set<String> documentation = const {},
   }) {
     final snapshot = List<ParcelCorner>.unmodifiable(corners);
     _checkSources(method, snapshot);
@@ -40,20 +43,19 @@ class NewParcel {
         version: ParcelMeasurement.currentVersion,
       ),
       corners: snapshot,
+      documentation: Set.unmodifiable(documentation),
     );
   }
 
-  // Semua sudut harus berasal dari cara yang sama dan tidak ditebak.
+  // Bidang dari titik foto hanya berisi sudut dari foto. Gambar Manual boleh
+  // memuat keduanya, karena sudutnya bisa ditempelkan ke foto.
   static void _checkSources(ParcelMethod method, List<ParcelCorner> corners) {
     final photoIds = <String>{};
     for (final ParcelCorner(:source) in corners) {
       final isAccepted = switch (source) {
         ManualSource() => method == ParcelMethod.manual,
         // Satu titik foto hanya boleh dipakai sekali di satu bidang.
-        PhotoSource(:final photoId) =>
-          method == ParcelMethod.photo &&
-              photoId != null &&
-              photoIds.add(photoId),
+        PhotoSource(:final photoId) => photoId != null && photoIds.add(photoId),
       };
       if (!isAccepted) throw ParcelFailure.invalidSource;
     }
@@ -84,6 +86,9 @@ class NewParcel {
 
   // Salinan sudut beserta asalnya, tidak bisa berubah.
   final List<ParcelCorner> corners;
+
+  // Foto dokumentasi. Terpisah dari asal sudut di atas.
+  final Set<String> documentation;
 
   // Letak semua sudut menurut urutan batas.
   late final List<GeographicCoordinate> vertices = _positions(corners);

@@ -17,6 +17,15 @@ class MetricsCard extends StatelessWidget {
       vertexCount = draft.vertices.length,
       isPreview = draft.edit != null;
 
+  // Memakai ukuran yang sudah jadi, misalnya dari laporan.
+  const MetricsCard.measured({
+    super.key,
+    required double this.area,
+    required double this.perimeter,
+    required this.vertexCount,
+  }) : isPreview = false,
+       showHectares = false;
+
   // Angka bidang tersimpan, dibaca apa adanya.
   MetricsCard.saved(ParcelSummary parcel, {super.key})
     : area = parcel.measurement.area,

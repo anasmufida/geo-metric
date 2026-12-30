@@ -8,6 +8,7 @@ import 'package:geo_metric/features/geotag/presentation/pages/photo_capture_page
 import 'package:geo_metric/features/geotag/presentation/pages/photo_detail_page.dart';
 import 'package:geo_metric/features/geotag/presentation/providers/photo_providers.dart';
 import 'package:geo_metric/features/map/presentation/pages/map_page.dart';
+import 'package:geo_metric/features/parcel/data/repositories/drift_parcel_repository.dart';
 import 'package:geo_metric/features/parcel/domain/models/polygon_draft.dart';
 import 'package:geo_metric/features/parcel/presentation/pages/parcel_detail_page.dart';
 import 'package:geo_metric/features/parcel/presentation/pages/photo_polygon_page.dart';
@@ -169,9 +170,21 @@ void main() {
       });
     }
 
+    testWidgets('Beranda menampilkan foto sampai menjadi sudut bidang', (
+      tester,
+    ) async {
+      final shell = await openWith(tester, photoCorners);
+      Finder pin(int number) =>
+          find.bySemanticsLabel('Titik foto $number, penanda nomor $number');
+      expect(pin(1), findsOneWidget);
+      await DriftParcelRepository(shell.database).save(photoParcel());
+      await tester.pumpAndSettle();
+      expect(pin(1), findsNothing);
+    });
+
     testWidgets('kegagalan membaca bukan daftar kosong', (tester) async {
       final shell = await openWith(tester, photoCorners);
-      shell.repository.readFailure = PhotoFailure.storageCorrupt;
+      shell.failReading(PhotoFailure.storageCorrupt);
       await shell.tapText('Buat Bidang');
       await shell.tapText('Dari Titik Foto');
       expect(find.text('Titik foto belum bisa dibaca'), findsOneWidget);

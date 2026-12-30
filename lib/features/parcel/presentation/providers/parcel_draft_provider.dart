@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/geospatial/models/geographic_coordinate.dart';
+import '../../domain/models/photo_candidate.dart';
 import '../../domain/models/polygon_draft.dart';
 import '../../domain/models/vertex_source.dart';
 
@@ -48,23 +49,58 @@ class ParcelDraftController extends Notifier<PolygonDraft> {
       VertexEdit(
         vertexId: vertexId,
         position: vertex.position,
+        source: vertex.source,
         isDragging: isDragging,
       ),
     );
   }
 
-  // Memindahkan pratinjau.
+  // Memindahkan pratinjau. Letak yang benar-benar berpindah tidak lagi
+  // berasal dari foto, sedangkan letak semula tetap memakai asalnya.
   void moveTo(GeographicCoordinate position) {
     final edit = state.edit;
     if (edit == null || edit.position == position) return;
+    final origin = _origin(edit);
     state = state.preview(
       VertexEdit(
         vertexId: edit.vertexId,
         position: position,
+        source: origin.position == position
+            ? origin.source
+            : const ManualSource(),
         isDragging: edit.isDragging,
       ),
     );
   }
+
+  // Menempelkan pratinjau ke titik foto. Hanya sudut terpilih yang berubah.
+  // Foto yang sudah dipakai sudut lain ditolak.
+  void snapTo(PhotoCandidate photo) {
+    final edit = state.edit;
+    if (edit == null) return;
+    final isUsed = state.committed.any(
+      (vertex) => vertex.id != edit.vertexId && vertex.photoId == photo.photoId,
+    );
+    if (isUsed) return;
+    state = state.preview(
+      VertexEdit(
+        vertexId: edit.vertexId,
+        // Letaknya disalin sekarang, tidak dibaca lagi dari titik foto.
+        position: photo.position,
+        source: photo.asSource,
+        isDragging: false,
+      ),
+    );
+  }
+
+  // Mengembalikan pratinjau yang dicatat sebelum memilih foto.
+  void restoreEdit(VertexEdit edit) {
+    if (state.edit?.vertexId == edit.vertexId) state = state.preview(edit);
+  }
+
+  // Sudut sebelum pratinjau.
+  DraftVertex _origin(VertexEdit edit) =>
+      state.committed.firstWhere((vertex) => vertex.id == edit.vertexId);
 
   // Menerapkan seretan langsung. Seretan di Edit posisi menunggu tombolnya.
   void endDrag() {
@@ -75,9 +111,9 @@ class ParcelDraftController extends Notifier<PolygonDraft> {
   void applyEdit() {
     final edit = state.edit;
     if (edit == null) return;
-    final origin = state.committed.firstWhere((v) => v.id == edit.vertexId);
-    // Posisi yang tidak berubah tidak perlu diurungkan.
-    state = origin.position == edit.position
+    final origin = _origin(edit);
+    // Letak dan asal yang tidak berubah tidak perlu diurungkan.
+    state = origin.position == edit.position && origin.source == edit.source
         ? state.preview(null)
         : state.commit(state.vertices);
   }

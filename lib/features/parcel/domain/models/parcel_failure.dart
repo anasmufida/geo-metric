@@ -8,6 +8,8 @@ enum ParcelFailure implements Exception {
   invalidSource,
   // Titik foto asal sudah dihapus sebelum bidang tersimpan.
   sourceDeleted,
+  // Foto dokumentasi yang dipilih sudah dihapus sebelum ditautkan.
+  documentationDeleted,
   // Bidang sudah tidak ada.
   notFound,
   // Data bidang tidak lengkap atau tidak dikenal.

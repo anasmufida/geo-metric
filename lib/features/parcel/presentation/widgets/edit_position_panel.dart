@@ -20,6 +20,7 @@ class EditPositionPanel extends StatelessWidget {
     required this.isLatitudeValid,
     required this.isLongitudeValid,
     required this.onChanged,
+    required this.onSnap,
     required this.onRemove,
   });
 
@@ -37,10 +38,13 @@ class EditPositionPanel extends StatelessWidget {
   // Dipanggil setiap salah satu kolom diketik.
   final VoidCallback onChanged;
 
+  // Aksi tombol Tempel ke foto.
+  final VoidCallback onSnap;
+
   // Aksi tombol Hapus titik.
   final VoidCallback onRemove;
 
-  // Menyusun kedua kolom dan tombol hapus.
+  // Menyusun kedua kolom dan kedua tombol.
   @override
   Widget build(BuildContext context) {
     final problem = problemText(draft.check);
@@ -63,6 +67,11 @@ class EditPositionPanel extends StatelessWidget {
         // Di bawah kolom, supaya kolom tidak bergeser saat diketik.
         if (problem != null)
           StatusBanner(tone: StatusTone.error, message: problem),
+        AppChip(
+          label: 'Tempel ke foto',
+          icon: AppIcons.targetLinear,
+          onTap: onSnap,
+        ),
         AppChip(
           label: 'Hapus titik',
           icon: AppIcons.trashBinMinimalisticLinear,

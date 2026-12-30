@@ -4,6 +4,7 @@ import 'package:latlong2/latlong.dart';
 
 import '../domain/models/photo_candidate.dart';
 import '../domain/models/polygon_draft.dart';
+import '../domain/models/vertex_source.dart';
 
 // Satu penanda yang bisa dipilih atau dilepas.
 class PhotoChoice {
@@ -14,6 +15,7 @@ class PhotoChoice {
     required this.point,
     required this.order,
     required this.isDeleted,
+    this.isEstimate = false,
   });
 
   // Identitas titik foto.
@@ -31,12 +33,18 @@ class PhotoChoice {
   // Tanda titik fotonya dihapus setelah dipilih.
   final bool isDeleted;
 
+  // Tanda letaknya perkiraan dari Estimasi Objek.
+  final bool isEstimate;
+
   // Keterangan pilihan untuk sheet dan pembaca layar.
-  String get status => switch (order) {
-    null => 'Belum dipilih',
-    final order when isDeleted => 'Titik $order, fotonya sudah dihapus',
-    final order => 'Titik $order',
-  };
+  String get status {
+    final text = switch (order) {
+      null => 'Belum dipilih',
+      final order when isDeleted => 'Titik $order, fotonya sudah dihapus',
+      final order => 'Titik $order',
+    };
+    return isEstimate ? '$text, estimasi objek' : text;
+  }
 }
 
 // Menggabungkan titik foto yang ada dengan isi draf.
@@ -60,6 +68,7 @@ List<PhotoChoice> photoChoices(
           point: LatLng(photo.position.latitude, photo.position.longitude),
           order: null,
           isDeleted: false,
+          isEstimate: photo.asSource.isEstimate,
         ),
     for (final (index, vertex) in draft.vertices.indexed)
       if (vertex.photoId case final photoId?)
@@ -70,6 +79,10 @@ List<PhotoChoice> photoChoices(
           point: LatLng(vertex.position.latitude, vertex.position.longitude),
           order: index + 1,
           isDeleted: !names.containsKey(photoId),
+          isEstimate: switch (vertex.source) {
+            PhotoSource(:final isEstimate) => isEstimate,
+            ManualSource() => false,
+          },
         ),
   ];
 }

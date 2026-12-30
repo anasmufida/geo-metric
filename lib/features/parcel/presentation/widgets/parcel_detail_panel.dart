@@ -4,6 +4,7 @@ import '../../../../core/constants/app_icons.dart';
 import '../../../../core/text/date_text.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_dimens.dart';
+import '../../../../shared/widgets/buttons/app_button.dart';
 import '../../../../shared/widgets/buttons/app_chip.dart';
 import '../../../../shared/widgets/cards/facts_card.dart';
 import '../../../../shared/widgets/feedback/status_banner.dart';
@@ -24,6 +25,11 @@ class ParcelDetailPanel extends StatelessWidget {
     required this.failure,
     required this.onRename,
     required this.onDelete,
+    required this.onOpenReport,
+    required this.onExport,
+    required this.photoCount,
+    this.estimateCount = 0,
+    required this.documentation,
     this.sources,
   });
 
@@ -36,9 +42,20 @@ class ParcelDetailPanel extends StatelessWidget {
   // Kegagalan tindakan terakhir. Null jika tidak ada.
   final ParcelFailure? failure;
 
-  // Kedua aksi bernilai null selama bidang sedang dihapus.
+  // Semua aksi bernilai null selama bidang sedang dihapus.
   final VoidCallback? onRename;
   final VoidCallback? onDelete;
+  final VoidCallback? onOpenReport;
+  final VoidCallback? onExport;
+
+  // Jumlah sudut yang letaknya disalin dari foto.
+  final int photoCount;
+
+  // Bagian dari jumlah di atas yang letaknya estimasi objek.
+  final int estimateCount;
+
+  // Daftar foto dokumentasi. Bukan bagian dari jumlah titik.
+  final Widget documentation;
 
   // Daftar asal titik. Null jika semua titiknya ditandai di peta.
   final Widget? sources;
@@ -86,11 +103,22 @@ class ParcelDetailPanel extends StatelessWidget {
             (hectareText(measurement.area), methodText(parcel.method)),
             (
               'TM-3 ${measurement.zone.code}',
-              precisionText(parcel.method, parcel.vertexCount),
+              precisionText(
+                parcel.method,
+                vertexCount: parcel.vertexCount,
+                photoCount: photoCount,
+                estimateCount: estimateCount,
+              ),
             ),
             ('Disimpan', dateText(parcel.createdAt)),
           ],
         ),
+        AppChip(
+          label: 'Lihat laporan',
+          icon: AppIcons.documentTextLinear,
+          onTap: onOpenReport,
+        ),
+        documentation,
         ?sources,
         // Angka lama tetap ditampilkan, tetapi asalnya disebutkan.
         if (!measurement.isCurrent)
@@ -99,11 +127,16 @@ class ParcelDetailPanel extends StatelessWidget {
             message: 'Diukur dengan versi rumus lain. Angkanya tidak diubah.',
           ),
         Text(
-          estimateText(parcel.method),
+          estimateText(
+            parcel.method,
+            photoCount: photoCount,
+            estimateCount: estimateCount,
+          ),
           style: Theme.of(
             context,
           ).textTheme.bodySmall?.copyWith(color: AppColors.muted),
         ),
+        AppButton(label: 'Ekspor & Bagikan', onPressed: onExport),
       ],
     );
   }

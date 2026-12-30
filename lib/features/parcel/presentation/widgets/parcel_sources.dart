@@ -46,14 +46,19 @@ class ParcelSources extends StatelessWidget {
   // Menyusun baris menurut keadaan asalnya.
   Widget _row(int number, VertexSource source) => switch (source) {
     PhotoSource(photoId: final photoId?) => AppListTile(
+      icon: AppIcons.cameraBoldDuotone,
       title: 'Titik $number',
       // Nama belum terbaca tidak berarti titik fotonya sudah dihapus.
       subtitle: names[photoId] ?? 'Titik foto',
+      meta: source.isEstimate ? 'Estimasi posisi objek' : null,
       onTap: onOpenPhoto == null ? null : () => onOpenPhoto!(photoId),
     ),
     PhotoSource() => AppListTile(
+      icon: AppIcons.cameraBoldDuotone,
       title: 'Titik $number',
       subtitle: 'Titik foto sudah dihapus. Letak titik ini tetap.',
+      // Caranya disalin ke sudut, jadi masih diketahui.
+      meta: source.isEstimate ? 'Estimasi posisi objek' : null,
     ),
     ManualSource() => AppListTile(
       icon: AppIcons.rulerAngularBoldDuotone,

@@ -26,6 +26,7 @@ import '../../domain/models/parcel_method.dart';
 import '../../domain/models/photo_candidate.dart';
 import '../../domain/models/polygon_draft.dart';
 import '../photo_choice.dart';
+import '../providers/documentation_provider.dart';
 import '../providers/parcel_providers.dart';
 import '../providers/photo_draft_provider.dart';
 import '../widgets/draft_layout.dart';
@@ -184,6 +185,7 @@ class _PhotoPolygonPageState extends ConsumerState<PhotoPolygonPage> {
       method: ParcelMethod.photo,
       draft: draft,
       measured: measured,
+      documentation: ref.read(chosenDocumentationProvider(ParcelMethod.photo)),
     );
     // Pilihan baru dilepas setelah database selesai menyimpan.
     if (isSaved && mounted) Navigator.of(context).pop(_parcelId);
@@ -220,6 +222,8 @@ class _PhotoPolygonPageState extends ConsumerState<PhotoPolygonPage> {
     final saved = ref.watch(photoCandidatesProvider);
     final draft = ref.watch(photoDraftProvider);
     final photos = saved.hasError ? null : saved.value;
+    // Pilihan dokumentasi bertahan selama halaman terbuka.
+    ref.listen(documentationChoiceProvider(ParcelMethod.photo), (_, _) {});
     return PopScope(
       canPop: draft.vertices.isEmpty && !_isReviewing,
       onPopInvokedWithResult: (didPop, _) {

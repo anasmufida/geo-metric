@@ -3,6 +3,8 @@ import '../../../../core/database/daos/parcel_dao.dart';
 import '../../../../core/database/database_failure.dart';
 import '../../../../core/geospatial/models/geographic_coordinate.dart';
 import '../../../../core/geospatial/projection/tm3_zone.dart';
+import '../../../geotag/domain/models/photo_method.dart';
+import '../../domain/models/documentation_photo.dart';
 import '../../domain/models/new_parcel.dart';
 import '../../domain/models/parcel.dart';
 import '../../domain/models/parcel_corner.dart';
@@ -48,8 +50,44 @@ List<ParcelVertexRow> vertexRows(NewParcel parcel) => [
         ManualSource() => null,
         PhotoSource(:final photoId) => photoId,
       },
+      sourceMethod: switch (source) {
+        ManualSource() => null,
+        PhotoSource(:final method) => method.code,
+      },
+      // Sudut manual tidak punya akurasi GPS, jadi kolomnya kosong.
+      sourceAccuracyM: switch (source) {
+        ManualSource() => null,
+        PhotoSource(:final accuracy) => accuracy,
+      },
+      sourceCapturedAt: switch (source) {
+        ManualSource() => null,
+        PhotoSource(:final capturedAt) => capturedAt?.millisecondsSinceEpoch,
+      },
     ),
 ];
+
+// Menyusun relasi foto dokumentasi satu bidang.
+List<ParcelPhotoRow> documentationRows(String parcelId, Set<String> photoIds) =>
+    [
+      for (final photoId in photoIds)
+        ParcelPhotoRow(parcelId: parcelId, photoId: photoId),
+    ];
+
+// Mengambil bagian titik foto yang dibutuhkan sebagai dokumentasi.
+DocumentationPhoto documentationPhoto(PhotoPointRow row) => DocumentationPhoto(
+  // Cara yang tidak dikenal tidak ditebak.
+  method: PhotoMethod.fromCode(row.method) ?? (throw ParcelFailure.damaged),
+  photoId: row.id,
+  number: row.number,
+  name: row.name,
+  position: GeographicCoordinate(
+    latitude: row.latitude,
+    longitude: row.longitude,
+  ),
+  accuracy: row.accuracyM,
+  capturedAt: _utc(row.capturedAt),
+  fileName: row.fileName,
+);
 
 // Mengubah baris tabel menjadi isi ringkas bidang.
 ParcelSummary parcelSummary(ParcelRow row, int vertexCount) {
@@ -104,9 +142,9 @@ Parcel _parcel(List<ParcelVertexJoin> rows) {
   }
   if (corners.length < 3) throw ParcelFailure.damaged;
   final summary = parcelSummary(rows.first.parcels, corners.length);
-  // Asal sudut yang tidak sesuai cara bidang dibuat berarti datanya rusak.
-  final isPhoto = summary.method == ParcelMethod.photo;
-  if (corners.any((corner) => (corner.source is PhotoSource) != isPhoto)) {
+  // Bidang dari titik foto tidak mungkin punya sudut yang ditandai di peta.
+  if (summary.method == ParcelMethod.photo &&
+      corners.any((corner) => corner.source is ManualSource)) {
     throw ParcelFailure.damaged;
   }
   return Parcel(summary: summary, corners: corners);
@@ -115,7 +153,17 @@ Parcel _parcel(List<ParcelVertexJoin> rows) {
 // Membaca asal sudut. Rujukan kosong pada foto berarti fotonya sudah dihapus.
 VertexSource _source(ParcelVertexRow row) => switch (row.sourceType) {
   _manual => const ManualSource(),
-  _photo => PhotoSource(row.sourcePhotoId),
+  _photo => PhotoSource(
+    row.sourcePhotoId,
+    method:
+        PhotoMethod.fromCode(row.sourceMethod ?? '') ??
+        (throw ParcelFailure.damaged),
+    accuracy: row.sourceAccuracyM,
+    capturedAt: switch (row.sourceCapturedAt) {
+      final time? => _utc(time),
+      null => null,
+    },
+  ),
   // Asal yang tidak dikenal tidak ditebak.
   _ => throw ParcelFailure.damaged,
 };
@@ -135,5 +183,7 @@ ParcelFailure parcelFailure(Object error) => error is ParcelFailure
         DatabaseFailure.migrationMissing => ParcelFailure.storageUnsupported,
         DatabaseFailure.constraint => ParcelFailure.damaged,
         DatabaseFailure.missingReference => ParcelFailure.sourceDeleted,
+        DatabaseFailure.missingParent => ParcelFailure.notFound,
+        DatabaseFailure.missingAttachment => ParcelFailure.documentationDeleted,
         DatabaseFailure.unavailable => ParcelFailure.storageUnavailable,
       };

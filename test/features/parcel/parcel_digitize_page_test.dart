@@ -456,6 +456,28 @@ void main() {
       expect(find.text('Gambar Manual'), findsOneWidget);
     });
 
+    testWidgets('kolom enam desimal menjaga angka lengkap di baliknya', (
+      tester,
+    ) async {
+      await openShell(tester);
+      await openAtSleman(tester);
+      final exact = [
+        for (final point in sleman)
+          LatLng(point.latitude + 1.234567e-7, point.longitude + 1.234567e-7),
+      ];
+      await addExact(tester, exact);
+      await tester.tap(pin(3));
+      await tester.pumpAndSettle();
+      // Yang terlihat hanya enam desimal, dan hanya bujur yang diganti.
+      expect(find.widgetWithText(TextField, '-7.700723'), findsOneWidget);
+      await tester.enterText(find.byType(TextField).last, '110.3512');
+      await tester.pumpAndSettle();
+      await tapText(tester, 'Terapkan posisi');
+      final kept = draftOf(tester).committed[2].position;
+      expect(kept.latitude, exact[2].latitude);
+      expect(kept.longitude, 110.3512);
+    });
+
     testWidgets('titik yang diterapkan di luar layar ditampilkan', (
       tester,
     ) async {

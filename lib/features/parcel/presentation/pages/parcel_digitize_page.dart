@@ -19,21 +19,30 @@ import '../../../../core/theme/app_dimens.dart';
 import '../../../../shared/widgets/buttons/app_button.dart';
 import '../../../../shared/widgets/icons/app_icon.dart';
 import '../../../../shared/widgets/sheets/confirm_sheet.dart';
+import '../../../geotag/presentation/widgets/photo_pin.dart';
 import '../../domain/models/draft_check.dart';
 import '../../domain/models/parcel_id.dart';
 import '../../domain/models/parcel_method.dart';
+import '../../domain/models/photo_candidate.dart';
 import '../../domain/models/polygon_draft.dart';
+import '../../domain/models/vertex_source.dart';
 import '../draft_text.dart';
+import '../photo_choice.dart';
+import '../providers/documentation_provider.dart';
 import '../providers/parcel_draft_provider.dart';
 import '../providers/parcel_providers.dart';
+import '../providers/photo_draft_provider.dart';
 import '../widgets/draft_layout.dart';
 import '../widgets/draft_map_overlay.dart';
 import '../widgets/draft_map_split.dart';
 import '../widgets/drawing_panel.dart';
 import '../widgets/edit_position_panel.dart';
 import '../widgets/parcel_draft_layer.dart';
+import '../widgets/photo_choice_layer.dart';
+import '../widgets/photo_choice_sheet.dart';
 import '../widgets/review_panel.dart';
 import '../widgets/save_draft_sheet.dart';
+import '../widgets/snap_panel.dart';
 
 // Halaman menggambar bidang langsung di peta.
 // Ditutup dengan identitas bidang jika sudah tersimpan.
@@ -84,6 +93,12 @@ class _ParcelDigitizePageState extends ConsumerState<ParcelDigitizePage> {
 
   // Tanda draf sedang ditinjau.
   var _isReviewing = false;
+
+  // Pratinjau sebelum memilih foto. Null jika pemilihan foto tidak terbuka.
+  VertexEdit? _beforeSnap;
+
+  // Urutan sudut lain yang sudah memakai foto yang baru ditekan.
+  int? _usedOrder;
 
   // Pemilik draf.
   ParcelDraftController get _drafts => ref.read(parcelDraftProvider.notifier);
@@ -168,6 +183,75 @@ class _ParcelDigitizePageState extends ConsumerState<ParcelDigitizePage> {
     }
   }
 
+  // Membuka pemilihan foto untuk sudut yang sedang diubah.
+  void _openSnap() {
+    // Papan ketik tidak dibutuhkan lagi.
+    FocusScope.of(context).unfocus();
+    setState(() {
+      _beforeSnap = ref.read(parcelDraftProvider).edit;
+      _usedOrder = null;
+    });
+  }
+
+  // Menempelkan pratinjau ke foto yang ditekan.
+  // Penanda yang bertumpuk ditanyakan dulu.
+  Future<void> _tapPhoto(List<PhotoChoice> choices, String photoId) async {
+    final near = overlapping(
+      choices,
+      photoId,
+      distance: PhotoPin.boxSize,
+      toScreen: _map.camera.latLngToScreenOffset,
+    );
+    final picked = near.length > 1
+        ? await PhotoChoiceSheet.show(
+            context,
+            near,
+            chosenHint: 'Sudah dipakai bidang ini',
+          )
+        : photoId;
+    // Pemilihan bisa sudah ditutup selama sheet terbuka.
+    if (picked == null || !mounted || _beforeSnap == null) return;
+    // Baca ulang, karena foto bisa dihapus selama sheet terbuka.
+    final photo = ref
+        .read(photoCandidatesProvider)
+        .value
+        ?.where((photo) => photo.photoId == picked)
+        .firstOrNull;
+    if (photo == null) return;
+    final draft = ref.read(parcelDraftProvider);
+    final used = draft.vertices.indexWhere(
+      (vertex) => vertex.id != draft.edit?.vertexId && vertex.photoId == picked,
+    );
+    setState(() => _usedOrder = used < 0 ? null : used + 1);
+    if (used < 0) _drafts.snapTo(photo);
+  }
+
+  // Menerapkan letak foto, lalu kembali menggambar.
+  void _applySnap() {
+    setState(() => _beforeSnap = null);
+    _applyEdit();
+  }
+
+  // Menutup pemilihan foto. Letak dan asal kembali seperti sebelumnya.
+  void _cancelSnap(VertexEdit before) {
+    setState(() => _beforeSnap = null);
+    _drafts.restoreEdit(before);
+    _writeFields(before.position);
+  }
+
+  // Menampilkan semua titik foto beserta sudut yang sedang diubah.
+  void _showAllPhotos(List<PhotoCandidate> photos) => fitPoints(
+    _map,
+    [
+      for (final PhotoCandidate(:position) in photos)
+        LatLng(position.latitude, position.longitude),
+      if (ref.read(parcelDraftProvider).edit case VertexEdit(:final position))
+        LatLng(position.latitude, position.longitude),
+    ],
+    padding: DraftMapOverlay.fitPadding,
+    maxZoom: widget.basemap.maxZoom,
+  );
+
   // Membuka tinjauan dan menampilkan seluruh bidang.
   void _review(PolygonDraft draft) {
     setState(() => _isReviewing = true);
@@ -196,6 +280,7 @@ class _ParcelDigitizePageState extends ConsumerState<ParcelDigitizePage> {
       method: ParcelMethod.manual,
       draft: draft,
       measured: measured,
+      documentation: ref.read(chosenDocumentationProvider(ParcelMethod.manual)),
     );
     // Draf baru dilepas setelah database selesai menyimpan.
     if (isSaved && mounted) Navigator.of(context).pop(_parcelId);
@@ -204,7 +289,9 @@ class _ParcelDigitizePageState extends ConsumerState<ParcelDigitizePage> {
   // Mundur satu tahap. Draf hanya dibuang setelah disetujui.
   void _goBack() {
     final draft = ref.read(parcelDraftProvider);
-    if (_isReviewing) {
+    if (_beforeSnap case final before?) {
+      _cancelSnap(before);
+    } else if (_isReviewing) {
       setState(() => _isReviewing = false);
     } else if (draft.edit != null) {
       _drafts.cancelEdit();
@@ -235,6 +322,15 @@ class _ParcelDigitizePageState extends ConsumerState<ParcelDigitizePage> {
     final draft = ref.watch(parcelDraftProvider);
     final edit = draft.edit;
     final isEditing = edit != null && !edit.isDragging;
+    // Pilihan dokumentasi bertahan selama halaman terbuka.
+    ref.listen(documentationChoiceProvider(ParcelMethod.manual), (_, _) {});
+    // Titik foto hanya dibaca jika ada sudut yang memakainya.
+    final photos = _beforeSnap != null || draft.photoCount > 0
+        ? ref.watch(photoCandidatesProvider)
+        : null;
+    final deleted = _deletedOrders(draft, photos);
+    // Tinjauan tertutup sendiri jika foto asalnya baru saja dihapus.
+    if (deleted.isNotEmpty) _isReviewing = false;
     return PopScope(
       canPop: draft.vertices.isEmpty && !_isReviewing,
       onPopInvokedWithResult: (didPop, _) {
@@ -243,14 +339,29 @@ class _ParcelDigitizePageState extends ConsumerState<ParcelDigitizePage> {
       child: DraftLayout(
         title: _title(draft, isEditing: isEditing),
         onBack: _goBack,
-        action: _action(draft, isEditing: isEditing),
-        child: _content(context, draft, isEditing: isEditing),
+        action: _action(draft, photos, deleted, isEditing: isEditing),
+        child: _content(context, draft, photos, deleted, isEditing: isEditing),
       ),
     );
   }
 
+  // Urutan sudut yang foto asalnya sudah dihapus. Kosong selama foto belum
+  // terbaca, karena belum terbaca tidak berarti sudah dihapus.
+  List<int> _deletedOrders(
+    PolygonDraft draft,
+    AsyncValue<List<PhotoCandidate>>? photos,
+  ) {
+    if (photos == null || photos.hasError || !photos.hasValue) return const [];
+    final known = {for (final photo in photos.requireValue) photo.photoId};
+    return [
+      for (final (index, vertex) in draft.vertices.indexed)
+        if (vertex.photoId case final id? when !known.contains(id)) index + 1,
+    ];
+  }
+
   // Memilih judul halaman.
   String _title(PolygonDraft draft, {required bool isEditing}) {
+    if (_beforeSnap != null) return 'Tempel ke foto';
     if (_isReviewing) return 'Tinjau bidang';
     if (isEditing) return 'Edit posisi';
     final edit = draft.edit;
@@ -262,7 +373,9 @@ class _ParcelDigitizePageState extends ConsumerState<ParcelDigitizePage> {
   // Membagi tinggi untuk peta dan panel.
   Widget _content(
     BuildContext context,
-    PolygonDraft draft, {
+    PolygonDraft draft,
+    AsyncValue<List<PhotoCandidate>>? photos,
+    List<int> deleted, {
     required bool isEditing,
   }) {
     final hasKeyboard = View.of(context).viewInsets.bottom > 0;
@@ -273,13 +386,25 @@ class _ParcelDigitizePageState extends ConsumerState<ParcelDigitizePage> {
         : DraftMapSplit.drawingShare;
     return DraftMapSplit(
       panelShare: share,
-      map: _mapView(draft),
-      panel: _panel(draft, isEditing: isEditing),
+      map: _mapView(draft, photos),
+      panel: _panel(draft, photos, deleted, isEditing: isEditing),
     );
   }
 
   // Memilih isi panel.
-  Widget _panel(PolygonDraft draft, {required bool isEditing}) {
+  Widget _panel(
+    PolygonDraft draft,
+    AsyncValue<List<PhotoCandidate>>? photos,
+    List<int> deleted, {
+    required bool isEditing,
+  }) {
+    if (_beforeSnap != null) {
+      return SnapPanel(
+        draft: draft,
+        isDeleted: _isSnapDeleted(draft, deleted),
+        usedOrder: _usedOrder,
+      );
+    }
     if (_isReviewing) {
       if (draft.check case final DraftMeasured measured) {
         return ReviewPanel(
@@ -299,10 +424,23 @@ class _ParcelDigitizePageState extends ConsumerState<ParcelDigitizePage> {
         isLatitudeValid: _isValid(_latitude, 90),
         isLongitudeValid: _isValid(_longitude, 180),
         onChanged: _readFields,
+        onSnap: _openSnap,
         onRemove: _drafts.removeSelected,
       );
     }
-    return DrawingPanel(draft: draft, onUndo: _drafts.undo);
+    return DrawingPanel(
+      draft: draft,
+      deletedOrders: deleted,
+      onUndo: _drafts.undo,
+    );
+  }
+
+  // Memeriksa apakah foto yang sedang dipilih baru saja dihapus.
+  bool _isSnapDeleted(PolygonDraft draft, List<int> deleted) {
+    final index = draft.vertices.indexWhere(
+      (vertex) => vertex.id == draft.edit?.vertexId,
+    );
+    return deleted.contains(index + 1);
   }
 
   // Memeriksa isi satu kolom.
@@ -310,7 +448,22 @@ class _ParcelDigitizePageState extends ConsumerState<ParcelDigitizePage> {
       parseDegrees(field.text, limit: limit) != null;
 
   // Menyusun tombol utama untuk setiap tahap.
-  Widget _action(PolygonDraft draft, {required bool isEditing}) {
+  Widget _action(
+    PolygonDraft draft,
+    AsyncValue<List<PhotoCandidate>>? photos,
+    List<int> deleted, {
+    required bool isEditing,
+  }) {
+    if (_beforeSnap != null) {
+      final canUse =
+          draft.edit?.source is PhotoSource &&
+          (photos?.hasValue ?? false) &&
+          !_isSnapDeleted(draft, deleted);
+      return AppButton(
+        label: 'Gunakan koordinat foto',
+        onPressed: canUse ? _applySnap : null,
+      );
+    }
     if (_isReviewing) {
       final measured = draft.check;
       return AppButton(
@@ -335,15 +488,25 @@ class _ParcelDigitizePageState extends ConsumerState<ParcelDigitizePage> {
     }
     return AppButton(
       label: 'Selesai',
-      // Hanya bentuk sah yang tidak sedang diubah yang bisa diselesaikan.
-      onPressed: draft.check is DraftMeasured && draft.edit == null
+      // Hanya bentuk sah yang tidak sedang diubah yang bisa diselesaikan,
+      // dan semua foto asalnya masih ada.
+      onPressed:
+          draft.check is DraftMeasured && draft.edit == null && deleted.isEmpty
           ? () => _review(draft)
           : null,
     );
   }
 
   // Menyusun peta dengan draf di atasnya.
-  Widget _mapView(PolygonDraft draft) {
+  Widget _mapView(
+    PolygonDraft draft,
+    AsyncValue<List<PhotoCandidate>>? photos,
+  ) {
+    final isSnapping = _beforeSnap != null;
+    final candidates = photos?.value ?? const <PhotoCandidate>[];
+    final choices = isSnapping
+        ? photoChoices(candidates, draft)
+        : const <PhotoChoice>[];
     // Posisi hanya ditampilkan jika sudah pernah dicari di halaman lain.
     final location = ref.watch(currentLocationProvider).last;
     final isDrawing = !_isReviewing && draft.edit == null;
@@ -360,18 +523,27 @@ class _ParcelDigitizePageState extends ConsumerState<ParcelDigitizePage> {
         if (location != null) UserLocationLayer(fix: location.fix),
         ParcelDraftLayer(
           draft: draft,
-          isEditable: !_isReviewing,
+          isEditable: !_isReviewing && !isSnapping,
           onSelect: _openEditor,
           onDragStart: _drafts.startDrag,
           onDragMove: _dragTo,
           onDragEnd: _drafts.endDrag,
         ),
+        // Titik foto hanya muncul saat dipilih, supaya tidak menghalangi.
+        if (isSnapping)
+          PhotoChoiceLayer(
+            choices: choices,
+            onTap: (photoId) => _tapPhoto(choices, photoId),
+          ),
       ],
       overlay: (context, load, retry) => _overlay(
         load,
         retry,
         // Tanda tengah hanya berguna selama tombolnya menambah titik.
         hasCrosshair: isDrawing && draft.vertices.length < 3,
+        onShowAll: isSnapping && candidates.isNotEmpty
+            ? () => _showAllPhotos(candidates)
+            : null,
       ),
     );
   }
@@ -381,6 +553,7 @@ class _ParcelDigitizePageState extends ConsumerState<ParcelDigitizePage> {
     MapLoad load,
     VoidCallback retry, {
     required bool hasCrosshair,
+    required VoidCallback? onShowAll,
   }) {
     return Stack(
       children: [
@@ -407,6 +580,7 @@ class _ParcelDigitizePageState extends ConsumerState<ParcelDigitizePage> {
           load: load,
           onRetry: retry,
           onChooseBasemap: widget.onChooseBasemap,
+          onShowAll: onShowAll,
         ),
       ],
     );
