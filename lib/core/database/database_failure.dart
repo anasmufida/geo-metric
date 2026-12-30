@@ -18,6 +18,10 @@ enum DatabaseFailure implements Exception {
   constraint,
   // Data menunjuk baris lain yang sudah tidak ada.
   missingReference,
+  // Bidang yang akan diubah sudah tidak ada.
+  missingParent,
+  // Foto dokumentasi yang dipilih sudah tidak ada.
+  missingAttachment,
   // Berkas tidak bisa dibuka, dibaca, atau ditulis.
   unavailable;
 

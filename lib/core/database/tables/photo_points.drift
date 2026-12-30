@@ -9,14 +9,15 @@ CREATE TABLE photo_points (
   -- Nama dari pengguna. Dua titik boleh bernama sama.
   name TEXT NOT NULL CHECK (length(trim(name)) > 0),
 
-  -- Asal koordinat. Nilai direct berarti posisi HP saat memotret.
-  method TEXT NOT NULL CHECK (method IN ('direct')),
+  -- Asal koordinat. Nilai direct berarti posisi HP saat memotret, sedangkan
+  -- offset berarti perkiraan letak objek yang dibidik.
+  method TEXT NOT NULL CHECK (method IN ('direct', 'offset')),
 
   -- Letak dalam derajat WGS84, tanpa pembulatan.
   latitude REAL NOT NULL CHECK (latitude BETWEEN -90 AND 90),
   longitude REAL NOT NULL CHECK (longitude BETWEEN -180 AND 180),
 
-  -- Akurasi mendatar dalam meter menurut HP.
+  -- Akurasi mendatar posisi HP dalam meter. Bukan ketelitian objek.
   accuracy_m REAL NOT NULL CHECK (accuracy_m >= 0),
 
   -- Cara posisi diminta dari HP.
@@ -36,7 +37,78 @@ CREATE TABLE photo_points (
 
   -- Waktu disimpan dan waktu nama terakhir diubah.
   created_at INTEGER NOT NULL CHECK (created_at > 0),
-  updated_at INTEGER NOT NULL CHECK (updated_at >= created_at)
+  updated_at INTEGER NOT NULL CHECK (updated_at >= created_at),
+
+  -- Kolom berikut hanya terisi untuk Estimasi Objek, dan tidak pernah
+  -- dihitung ulang setelah disimpan.
+
+  -- Letak HP saat memotret, dalam derajat WGS84.
+  device_latitude REAL CHECK (device_latitude BETWEEN -90 AND 90),
+  device_longitude REAL CHECK (device_longitude BETWEEN -180 AND 180),
+
+  -- Tinggi lensa dari tanah menurut pengguna, dalam meter.
+  lens_height_m REAL CHECK (lens_height_m > 0),
+
+  -- Sudut ke bawah dari garis mendatar, dalam derajat.
+  depression_deg REAL CHECK (depression_deg > 0 AND depression_deg < 90),
+
+  -- Jarak mendatar dari HP ke objek, dalam meter.
+  distance_m REAL CHECK (distance_m > 0),
+
+  -- Arah dari utara magnetik, lalu selisihnya ke utara sebenarnya.
+  magnetic_heading_deg REAL
+    CHECK (magnetic_heading_deg >= 0 AND magnetic_heading_deg < 360),
+  declination_deg REAL CHECK (declination_deg BETWEEN -180 AND 180),
+
+  -- Arah dari utara sebenarnya, lalu selisihnya ke utara grid.
+  true_heading_deg REAL
+    CHECK (true_heading_deg >= 0 AND true_heading_deg < 360),
+  convergence_deg REAL CHECK (convergence_deg BETWEEN -90 AND 90),
+
+  -- Arah dari utara grid, yang dipakai menghitung.
+  grid_heading_deg REAL
+    CHECK (grid_heading_deg >= 0 AND grid_heading_deg < 360),
+
+  -- Kode EPSG zona TM-3 yang dipakai menghitung.
+  offset_epsg INTEGER CHECK (offset_epsg BETWEEN 23830 AND 23845),
+
+  -- Mutu kompas menurut HP. Bukan ukuran dalam derajat.
+  compass_quality TEXT
+    CHECK (compass_quality IN ('unknown', 'low', 'medium', 'high')),
+
+  -- Perkiraan galat arah dari HP dalam derajat. Kosong berarti tidak ada.
+  heading_error_deg REAL CHECK (heading_error_deg >= 0),
+
+  -- Waktu bacaan sensor yang dipakai, dalam milidetik UTC sejak 1970.
+  aimed_at INTEGER CHECK (aimed_at > 0),
+
+  -- Hasil pemeriksaan mutu saat memotret.
+  offset_status TEXT CHECK (offset_status IN ('valid', 'warning')),
+
+  -- Versi rumus dan anggapan yang menghasilkan letak objek.
+  offset_version TEXT CHECK (length(offset_version) > 0),
+
+  -- Foto GPS langsung tidak punya catatan estimasi sama sekali, sedangkan
+  -- foto estimasi wajib punya semuanya. Galat arah boleh tidak diketahui.
+  CHECK (
+    CASE method
+      WHEN 'direct' THEN coalesce(
+        device_latitude, device_longitude, lens_height_m, depression_deg,
+        distance_m, magnetic_heading_deg, declination_deg, true_heading_deg,
+        convergence_deg, grid_heading_deg, offset_epsg, compass_quality,
+        heading_error_deg, aimed_at, offset_status, offset_version
+      ) IS NULL
+      ELSE
+        device_latitude IS NOT NULL AND device_longitude IS NOT NULL
+        AND lens_height_m IS NOT NULL AND depression_deg IS NOT NULL
+        AND distance_m IS NOT NULL AND magnetic_heading_deg IS NOT NULL
+        AND declination_deg IS NOT NULL AND true_heading_deg IS NOT NULL
+        AND convergence_deg IS NOT NULL AND grid_heading_deg IS NOT NULL
+        AND offset_epsg IS NOT NULL AND compass_quality IS NOT NULL
+        AND aimed_at IS NOT NULL AND offset_status IS NOT NULL
+        AND offset_version IS NOT NULL
+    END
+  )
 ) STRICT AS PhotoPointRow;
 
 -- Mempercepat daftar yang diurutkan dari foto terbaru.

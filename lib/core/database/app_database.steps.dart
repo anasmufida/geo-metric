@@ -461,9 +461,662 @@ i1.GeneratedColumn<String> _column_23(String aliasedName) =>
       type: i1.DriftSqlType.string,
       $customConstraints: 'REFERENCES photo_points(id) ON DELETE SET NULL',
     );
+
+final class Schema4 extends i0.VersionedSchema {
+  Schema4({required super.database}) : super(version: 4);
+  @override
+  late final List<i1.DatabaseSchemaEntity> entities = [
+    photoPoints,
+    ixPhotoPointsCaptured,
+    parcels,
+    parcelVertices,
+    ixParcelsCreated,
+    ixParcelVerticesPhoto,
+    parcelPhotos,
+    ixParcelPhotosPhoto,
+  ];
+  late final Shape0 photoPoints = Shape0(
+    source: i0.VersionedTable(
+      entityName: 'photo_points',
+      withoutRowId: false,
+      isStrict: true,
+      tableConstraints: [],
+      columns: [
+        _column_0,
+        _column_1,
+        _column_2,
+        _column_3,
+        _column_4,
+        _column_5,
+        _column_6,
+        _column_7,
+        _column_8,
+        _column_9,
+        _column_10,
+        _column_11,
+        _column_12,
+        _column_13,
+        _column_14,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  final i1.Index ixPhotoPointsCaptured = i1.Index(
+    'ix_photo_points_captured',
+    'CREATE INDEX IF NOT EXISTS ix_photo_points_captured ON photo_points (captured_at, number)',
+  );
+  late final Shape1 parcels = Shape1(
+    source: i0.VersionedTable(
+      entityName: 'parcels',
+      withoutRowId: false,
+      isStrict: true,
+      tableConstraints: [],
+      columns: [
+        _column_0,
+        _column_2,
+        _column_15,
+        _column_16,
+        _column_17,
+        _column_18,
+        _column_19,
+        _column_13,
+        _column_14,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape3 parcelVertices = Shape3(
+    source: i0.VersionedTable(
+      entityName: 'parcel_vertices',
+      withoutRowId: true,
+      isStrict: true,
+      tableConstraints: [
+        'PRIMARY KEY (parcel_id, sequence)',
+        'CHECK (source_type = \'photo\' OR source_photo_id IS NULL)',
+      ],
+      columns: [
+        _column_20,
+        _column_21,
+        _column_4,
+        _column_5,
+        _column_22,
+        _column_23,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  final i1.Index ixParcelsCreated = i1.Index(
+    'ix_parcels_created',
+    'CREATE INDEX IF NOT EXISTS ix_parcels_created ON parcels (created_at, id)',
+  );
+  final i1.Index ixParcelVerticesPhoto = i1.Index(
+    'ix_parcel_vertices_photo',
+    'CREATE UNIQUE INDEX IF NOT EXISTS ix_parcel_vertices_photo ON parcel_vertices (source_photo_id, parcel_id)',
+  );
+  late final Shape4 parcelPhotos = Shape4(
+    source: i0.VersionedTable(
+      entityName: 'parcel_photos',
+      withoutRowId: true,
+      isStrict: true,
+      tableConstraints: ['PRIMARY KEY (parcel_id, photo_id)'],
+      columns: [_column_20, _column_24],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  final i1.Index ixParcelPhotosPhoto = i1.Index(
+    'ix_parcel_photos_photo',
+    'CREATE INDEX IF NOT EXISTS ix_parcel_photos_photo ON parcel_photos (photo_id)',
+  );
+}
+
+class Shape4 extends i0.VersionedTable {
+  Shape4({required super.source, required super.alias}) : super.aliased();
+  i1.GeneratedColumn<String> get parcelId =>
+      columnsByName['parcel_id']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get photoId =>
+      columnsByName['photo_id']! as i1.GeneratedColumn<String>;
+}
+
+i1.GeneratedColumn<String> _column_24(String aliasedName) =>
+    i1.GeneratedColumn<String>(
+      'photo_id',
+      aliasedName,
+      false,
+      type: i1.DriftSqlType.string,
+      $customConstraints:
+          'NOT NULL REFERENCES photo_points(id) ON DELETE CASCADE',
+    );
+
+final class Schema5 extends i0.VersionedSchema {
+  Schema5({required super.database}) : super(version: 5);
+  @override
+  late final List<i1.DatabaseSchemaEntity> entities = [
+    photoPoints,
+    ixPhotoPointsCaptured,
+    parcels,
+    parcelVertices,
+    ixParcelsCreated,
+    ixParcelVerticesPhoto,
+    parcelPhotos,
+    ixParcelPhotosPhoto,
+  ];
+  late final Shape0 photoPoints = Shape0(
+    source: i0.VersionedTable(
+      entityName: 'photo_points',
+      withoutRowId: false,
+      isStrict: true,
+      tableConstraints: [],
+      columns: [
+        _column_0,
+        _column_1,
+        _column_2,
+        _column_3,
+        _column_4,
+        _column_5,
+        _column_6,
+        _column_7,
+        _column_8,
+        _column_9,
+        _column_10,
+        _column_11,
+        _column_12,
+        _column_13,
+        _column_14,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  final i1.Index ixPhotoPointsCaptured = i1.Index(
+    'ix_photo_points_captured',
+    'CREATE INDEX IF NOT EXISTS ix_photo_points_captured ON photo_points (captured_at, number)',
+  );
+  late final Shape1 parcels = Shape1(
+    source: i0.VersionedTable(
+      entityName: 'parcels',
+      withoutRowId: false,
+      isStrict: true,
+      tableConstraints: [],
+      columns: [
+        _column_0,
+        _column_2,
+        _column_15,
+        _column_16,
+        _column_17,
+        _column_18,
+        _column_19,
+        _column_13,
+        _column_14,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape5 parcelVertices = Shape5(
+    source: i0.VersionedTable(
+      entityName: 'parcel_vertices',
+      withoutRowId: true,
+      isStrict: true,
+      tableConstraints: [
+        'PRIMARY KEY (parcel_id, sequence)',
+        'CHECK (source_type = \'photo\' OR (source_photo_id IS NULL AND source_accuracy_m IS NULL AND source_captured_at IS NULL))',
+      ],
+      columns: [
+        _column_20,
+        _column_21,
+        _column_4,
+        _column_5,
+        _column_22,
+        _column_23,
+        _column_25,
+        _column_26,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  final i1.Index ixParcelsCreated = i1.Index(
+    'ix_parcels_created',
+    'CREATE INDEX IF NOT EXISTS ix_parcels_created ON parcels (created_at, id)',
+  );
+  final i1.Index ixParcelVerticesPhoto = i1.Index(
+    'ix_parcel_vertices_photo',
+    'CREATE UNIQUE INDEX IF NOT EXISTS ix_parcel_vertices_photo ON parcel_vertices (source_photo_id, parcel_id)',
+  );
+  late final Shape4 parcelPhotos = Shape4(
+    source: i0.VersionedTable(
+      entityName: 'parcel_photos',
+      withoutRowId: true,
+      isStrict: true,
+      tableConstraints: ['PRIMARY KEY (parcel_id, photo_id)'],
+      columns: [_column_20, _column_24],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  final i1.Index ixParcelPhotosPhoto = i1.Index(
+    'ix_parcel_photos_photo',
+    'CREATE INDEX IF NOT EXISTS ix_parcel_photos_photo ON parcel_photos (photo_id)',
+  );
+}
+
+class Shape5 extends i0.VersionedTable {
+  Shape5({required super.source, required super.alias}) : super.aliased();
+  i1.GeneratedColumn<String> get parcelId =>
+      columnsByName['parcel_id']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<int> get sequence =>
+      columnsByName['sequence']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<double> get latitude =>
+      columnsByName['latitude']! as i1.GeneratedColumn<double>;
+  i1.GeneratedColumn<double> get longitude =>
+      columnsByName['longitude']! as i1.GeneratedColumn<double>;
+  i1.GeneratedColumn<String> get sourceType =>
+      columnsByName['source_type']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get sourcePhotoId =>
+      columnsByName['source_photo_id']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<double> get sourceAccuracyM =>
+      columnsByName['source_accuracy_m']! as i1.GeneratedColumn<double>;
+  i1.GeneratedColumn<int> get sourceCapturedAt =>
+      columnsByName['source_captured_at']! as i1.GeneratedColumn<int>;
+}
+
+i1.GeneratedColumn<double> _column_25(String aliasedName) =>
+    i1.GeneratedColumn<double>(
+      'source_accuracy_m',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.double,
+      $customConstraints: 'CHECK (source_accuracy_m >= 0)',
+    );
+i1.GeneratedColumn<int> _column_26(String aliasedName) =>
+    i1.GeneratedColumn<int>(
+      'source_captured_at',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.int,
+      $customConstraints: 'CHECK (source_captured_at > 0)',
+    );
+
+final class Schema6 extends i0.VersionedSchema {
+  Schema6({required super.database}) : super(version: 6);
+  @override
+  late final List<i1.DatabaseSchemaEntity> entities = [
+    photoPoints,
+    ixPhotoPointsCaptured,
+    parcels,
+    parcelVertices,
+    ixParcelsCreated,
+    ixParcelVerticesPhoto,
+    parcelPhotos,
+    ixParcelPhotosPhoto,
+  ];
+  late final Shape6 photoPoints = Shape6(
+    source: i0.VersionedTable(
+      entityName: 'photo_points',
+      withoutRowId: false,
+      isStrict: true,
+      tableConstraints: [
+        'CHECK (CASE method WHEN \'direct\' THEN coalesce(device_latitude, device_longitude, lens_height_m, depression_deg, distance_m, magnetic_heading_deg, declination_deg, true_heading_deg, convergence_deg, grid_heading_deg, offset_epsg, compass_quality, heading_error_deg, aimed_at, offset_status, offset_version) IS NULL ELSE device_latitude IS NOT NULL AND device_longitude IS NOT NULL AND lens_height_m IS NOT NULL AND depression_deg IS NOT NULL AND distance_m IS NOT NULL AND magnetic_heading_deg IS NOT NULL AND declination_deg IS NOT NULL AND true_heading_deg IS NOT NULL AND convergence_deg IS NOT NULL AND grid_heading_deg IS NOT NULL AND offset_epsg IS NOT NULL AND compass_quality IS NOT NULL AND aimed_at IS NOT NULL AND offset_status IS NOT NULL AND offset_version IS NOT NULL END)',
+      ],
+      columns: [
+        _column_0,
+        _column_1,
+        _column_2,
+        _column_27,
+        _column_4,
+        _column_5,
+        _column_6,
+        _column_7,
+        _column_8,
+        _column_9,
+        _column_10,
+        _column_11,
+        _column_12,
+        _column_13,
+        _column_14,
+        _column_28,
+        _column_29,
+        _column_30,
+        _column_31,
+        _column_32,
+        _column_33,
+        _column_34,
+        _column_35,
+        _column_36,
+        _column_37,
+        _column_38,
+        _column_39,
+        _column_40,
+        _column_41,
+        _column_42,
+        _column_43,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  final i1.Index ixPhotoPointsCaptured = i1.Index(
+    'ix_photo_points_captured',
+    'CREATE INDEX IF NOT EXISTS ix_photo_points_captured ON photo_points (captured_at, number)',
+  );
+  late final Shape1 parcels = Shape1(
+    source: i0.VersionedTable(
+      entityName: 'parcels',
+      withoutRowId: false,
+      isStrict: true,
+      tableConstraints: [],
+      columns: [
+        _column_0,
+        _column_2,
+        _column_15,
+        _column_16,
+        _column_17,
+        _column_18,
+        _column_19,
+        _column_13,
+        _column_14,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape7 parcelVertices = Shape7(
+    source: i0.VersionedTable(
+      entityName: 'parcel_vertices',
+      withoutRowId: true,
+      isStrict: true,
+      tableConstraints: [
+        'PRIMARY KEY (parcel_id, sequence)',
+        'CHECK ((source_type = \'photo\' AND source_method IS NOT NULL) OR (source_type = \'manual\' AND source_photo_id IS NULL AND source_method IS NULL AND source_accuracy_m IS NULL AND source_captured_at IS NULL))',
+      ],
+      columns: [
+        _column_20,
+        _column_21,
+        _column_4,
+        _column_5,
+        _column_22,
+        _column_23,
+        _column_44,
+        _column_25,
+        _column_26,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  final i1.Index ixParcelsCreated = i1.Index(
+    'ix_parcels_created',
+    'CREATE INDEX IF NOT EXISTS ix_parcels_created ON parcels (created_at, id)',
+  );
+  final i1.Index ixParcelVerticesPhoto = i1.Index(
+    'ix_parcel_vertices_photo',
+    'CREATE UNIQUE INDEX IF NOT EXISTS ix_parcel_vertices_photo ON parcel_vertices (source_photo_id, parcel_id)',
+  );
+  late final Shape4 parcelPhotos = Shape4(
+    source: i0.VersionedTable(
+      entityName: 'parcel_photos',
+      withoutRowId: true,
+      isStrict: true,
+      tableConstraints: ['PRIMARY KEY (parcel_id, photo_id)'],
+      columns: [_column_20, _column_24],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  final i1.Index ixParcelPhotosPhoto = i1.Index(
+    'ix_parcel_photos_photo',
+    'CREATE INDEX IF NOT EXISTS ix_parcel_photos_photo ON parcel_photos (photo_id)',
+  );
+}
+
+class Shape6 extends i0.VersionedTable {
+  Shape6({required super.source, required super.alias}) : super.aliased();
+  i1.GeneratedColumn<String> get id =>
+      columnsByName['id']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<int> get number =>
+      columnsByName['number']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<String> get name =>
+      columnsByName['name']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get method =>
+      columnsByName['method']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<double> get latitude =>
+      columnsByName['latitude']! as i1.GeneratedColumn<double>;
+  i1.GeneratedColumn<double> get longitude =>
+      columnsByName['longitude']! as i1.GeneratedColumn<double>;
+  i1.GeneratedColumn<double> get accuracyM =>
+      columnsByName['accuracy_m']! as i1.GeneratedColumn<double>;
+  i1.GeneratedColumn<String> get fixSource =>
+      columnsByName['fix_source']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<int> get fixedAt =>
+      columnsByName['fixed_at']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get capturedAt =>
+      columnsByName['captured_at']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<String> get fileName =>
+      columnsByName['file_name']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<int> get widthPx =>
+      columnsByName['width_px']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get heightPx =>
+      columnsByName['height_px']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get createdAt =>
+      columnsByName['created_at']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get updatedAt =>
+      columnsByName['updated_at']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<double> get deviceLatitude =>
+      columnsByName['device_latitude']! as i1.GeneratedColumn<double>;
+  i1.GeneratedColumn<double> get deviceLongitude =>
+      columnsByName['device_longitude']! as i1.GeneratedColumn<double>;
+  i1.GeneratedColumn<double> get lensHeightM =>
+      columnsByName['lens_height_m']! as i1.GeneratedColumn<double>;
+  i1.GeneratedColumn<double> get depressionDeg =>
+      columnsByName['depression_deg']! as i1.GeneratedColumn<double>;
+  i1.GeneratedColumn<double> get distanceM =>
+      columnsByName['distance_m']! as i1.GeneratedColumn<double>;
+  i1.GeneratedColumn<double> get magneticHeadingDeg =>
+      columnsByName['magnetic_heading_deg']! as i1.GeneratedColumn<double>;
+  i1.GeneratedColumn<double> get declinationDeg =>
+      columnsByName['declination_deg']! as i1.GeneratedColumn<double>;
+  i1.GeneratedColumn<double> get trueHeadingDeg =>
+      columnsByName['true_heading_deg']! as i1.GeneratedColumn<double>;
+  i1.GeneratedColumn<double> get convergenceDeg =>
+      columnsByName['convergence_deg']! as i1.GeneratedColumn<double>;
+  i1.GeneratedColumn<double> get gridHeadingDeg =>
+      columnsByName['grid_heading_deg']! as i1.GeneratedColumn<double>;
+  i1.GeneratedColumn<int> get offsetEpsg =>
+      columnsByName['offset_epsg']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<String> get compassQuality =>
+      columnsByName['compass_quality']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<double> get headingErrorDeg =>
+      columnsByName['heading_error_deg']! as i1.GeneratedColumn<double>;
+  i1.GeneratedColumn<int> get aimedAt =>
+      columnsByName['aimed_at']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<String> get offsetStatus =>
+      columnsByName['offset_status']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get offsetVersion =>
+      columnsByName['offset_version']! as i1.GeneratedColumn<String>;
+}
+
+i1.GeneratedColumn<String> _column_27(String aliasedName) =>
+    i1.GeneratedColumn<String>(
+      'method',
+      aliasedName,
+      false,
+      type: i1.DriftSqlType.string,
+      $customConstraints: 'NOT NULL CHECK (method IN (\'direct\', \'offset\'))',
+    );
+i1.GeneratedColumn<double> _column_28(String aliasedName) =>
+    i1.GeneratedColumn<double>(
+      'device_latitude',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.double,
+      $customConstraints: 'CHECK (device_latitude BETWEEN -90 AND 90)',
+    );
+i1.GeneratedColumn<double> _column_29(String aliasedName) =>
+    i1.GeneratedColumn<double>(
+      'device_longitude',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.double,
+      $customConstraints: 'CHECK (device_longitude BETWEEN -180 AND 180)',
+    );
+i1.GeneratedColumn<double> _column_30(String aliasedName) =>
+    i1.GeneratedColumn<double>(
+      'lens_height_m',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.double,
+      $customConstraints: 'CHECK (lens_height_m > 0)',
+    );
+i1.GeneratedColumn<double> _column_31(String aliasedName) =>
+    i1.GeneratedColumn<double>(
+      'depression_deg',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.double,
+      $customConstraints: 'CHECK (depression_deg > 0 AND depression_deg < 90)',
+    );
+i1.GeneratedColumn<double> _column_32(String aliasedName) =>
+    i1.GeneratedColumn<double>(
+      'distance_m',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.double,
+      $customConstraints: 'CHECK (distance_m > 0)',
+    );
+i1.GeneratedColumn<double> _column_33(String aliasedName) =>
+    i1.GeneratedColumn<double>(
+      'magnetic_heading_deg',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.double,
+      $customConstraints:
+          'CHECK (magnetic_heading_deg >= 0 AND magnetic_heading_deg < 360)',
+    );
+i1.GeneratedColumn<double> _column_34(String aliasedName) =>
+    i1.GeneratedColumn<double>(
+      'declination_deg',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.double,
+      $customConstraints: 'CHECK (declination_deg BETWEEN -180 AND 180)',
+    );
+i1.GeneratedColumn<double> _column_35(String aliasedName) =>
+    i1.GeneratedColumn<double>(
+      'true_heading_deg',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.double,
+      $customConstraints:
+          'CHECK (true_heading_deg >= 0 AND true_heading_deg < 360)',
+    );
+i1.GeneratedColumn<double> _column_36(String aliasedName) =>
+    i1.GeneratedColumn<double>(
+      'convergence_deg',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.double,
+      $customConstraints: 'CHECK (convergence_deg BETWEEN -90 AND 90)',
+    );
+i1.GeneratedColumn<double> _column_37(String aliasedName) =>
+    i1.GeneratedColumn<double>(
+      'grid_heading_deg',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.double,
+      $customConstraints:
+          'CHECK (grid_heading_deg >= 0 AND grid_heading_deg < 360)',
+    );
+i1.GeneratedColumn<int> _column_38(String aliasedName) =>
+    i1.GeneratedColumn<int>(
+      'offset_epsg',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.int,
+      $customConstraints: 'CHECK (offset_epsg BETWEEN 23830 AND 23845)',
+    );
+i1.GeneratedColumn<String> _column_39(
+  String aliasedName,
+) => i1.GeneratedColumn<String>(
+  'compass_quality',
+  aliasedName,
+  true,
+  type: i1.DriftSqlType.string,
+  $customConstraints:
+      'CHECK (compass_quality IN (\'unknown\', \'low\', \'medium\', \'high\'))',
+);
+i1.GeneratedColumn<double> _column_40(String aliasedName) =>
+    i1.GeneratedColumn<double>(
+      'heading_error_deg',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.double,
+      $customConstraints: 'CHECK (heading_error_deg >= 0)',
+    );
+i1.GeneratedColumn<int> _column_41(String aliasedName) =>
+    i1.GeneratedColumn<int>(
+      'aimed_at',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.int,
+      $customConstraints: 'CHECK (aimed_at > 0)',
+    );
+i1.GeneratedColumn<String> _column_42(String aliasedName) =>
+    i1.GeneratedColumn<String>(
+      'offset_status',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.string,
+      $customConstraints: 'CHECK (offset_status IN (\'valid\', \'warning\'))',
+    );
+i1.GeneratedColumn<String> _column_43(String aliasedName) =>
+    i1.GeneratedColumn<String>(
+      'offset_version',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.string,
+      $customConstraints: 'CHECK (length(offset_version) > 0)',
+    );
+
+class Shape7 extends i0.VersionedTable {
+  Shape7({required super.source, required super.alias}) : super.aliased();
+  i1.GeneratedColumn<String> get parcelId =>
+      columnsByName['parcel_id']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<int> get sequence =>
+      columnsByName['sequence']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<double> get latitude =>
+      columnsByName['latitude']! as i1.GeneratedColumn<double>;
+  i1.GeneratedColumn<double> get longitude =>
+      columnsByName['longitude']! as i1.GeneratedColumn<double>;
+  i1.GeneratedColumn<String> get sourceType =>
+      columnsByName['source_type']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get sourcePhotoId =>
+      columnsByName['source_photo_id']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get sourceMethod =>
+      columnsByName['source_method']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<double> get sourceAccuracyM =>
+      columnsByName['source_accuracy_m']! as i1.GeneratedColumn<double>;
+  i1.GeneratedColumn<int> get sourceCapturedAt =>
+      columnsByName['source_captured_at']! as i1.GeneratedColumn<int>;
+}
+
+i1.GeneratedColumn<String> _column_44(String aliasedName) =>
+    i1.GeneratedColumn<String>(
+      'source_method',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.string,
+      $customConstraints: 'CHECK (source_method IN (\'direct\', \'offset\'))',
+    );
 i0.MigrationStepWithVersion migrationSteps({
   required Future<void> Function(i1.Migrator m, Schema2 schema) from1To2,
   required Future<void> Function(i1.Migrator m, Schema3 schema) from2To3,
+  required Future<void> Function(i1.Migrator m, Schema4 schema) from3To4,
+  required Future<void> Function(i1.Migrator m, Schema5 schema) from4To5,
+  required Future<void> Function(i1.Migrator m, Schema6 schema) from5To6,
 }) {
   return (currentVersion, database) async {
     switch (currentVersion) {
@@ -477,6 +1130,21 @@ i0.MigrationStepWithVersion migrationSteps({
         final migrator = i1.Migrator(database, schema);
         await from2To3(migrator, schema);
         return 3;
+      case 3:
+        final schema = Schema4(database: database);
+        final migrator = i1.Migrator(database, schema);
+        await from3To4(migrator, schema);
+        return 4;
+      case 4:
+        final schema = Schema5(database: database);
+        final migrator = i1.Migrator(database, schema);
+        await from4To5(migrator, schema);
+        return 5;
+      case 5:
+        final schema = Schema6(database: database);
+        final migrator = i1.Migrator(database, schema);
+        await from5To6(migrator, schema);
+        return 6;
       default:
         throw ArgumentError.value('Unknown migration from $currentVersion');
     }
@@ -486,6 +1154,15 @@ i0.MigrationStepWithVersion migrationSteps({
 i1.OnUpgrade stepByStep({
   required Future<void> Function(i1.Migrator m, Schema2 schema) from1To2,
   required Future<void> Function(i1.Migrator m, Schema3 schema) from2To3,
+  required Future<void> Function(i1.Migrator m, Schema4 schema) from3To4,
+  required Future<void> Function(i1.Migrator m, Schema5 schema) from4To5,
+  required Future<void> Function(i1.Migrator m, Schema6 schema) from5To6,
 }) => i0.VersionedSchema.stepByStepHelper(
-  step: migrationSteps(from1To2: from1To2, from2To3: from2To3),
+  step: migrationSteps(
+    from1To2: from1To2,
+    from2To3: from2To3,
+    from3To4: from3To4,
+    from4To5: from4To5,
+    from5To6: from5To6,
+  ),
 );

@@ -37,9 +37,15 @@ String vertexSql(
   Object longitude = 110.35,
   Object source = "'manual'",
   Object photo = 'NULL',
+  Object? method,
+  Object accuracy = 'NULL',
+  Object capturedAt = 'NULL',
 }) =>
     'INSERT INTO parcel_vertices VALUES '
-    '($parcel, $sequence, $latitude, $longitude, $source, $photo)';
+    '($parcel, $sequence, $latitude, $longitude, $source, $photo, '
+    // Tanpa pilihan, sudut foto dianggap GPS langsung.
+    '${method ?? (source == "'photo'" ? "'direct'" : 'NULL')}, '
+    '$accuracy, $capturedAt)';
 
 // Kode hasil SQLite yang diharapkan dari perintah yang ditolak.
 Matcher rejectedWith(int code) => throwsA(
@@ -60,9 +66,11 @@ void main() {
           .map((row) => row.read<String>('name'))
           .get();
       expect(names, [
+        'ix_parcel_photos_photo',
         'ix_parcel_vertices_photo',
         'ix_parcels_created',
         'ix_photo_points_captured',
+        'parcel_photos',
         'parcel_vertices',
         'parcels',
         'photo_points',
@@ -70,8 +78,8 @@ void main() {
       final version = await database
           .customSelect('PRAGMA user_version')
           .getSingle();
-      expect(version.read<int>('user_version'), 3);
-      expect(database.schemaVersion, 3);
+      expect(version.read<int>('user_version'), 6);
+      expect(database.schemaVersion, 6);
     });
 
     test('isi berkas skema sama dengan tabel di kode', () async {
@@ -208,6 +216,48 @@ void main() {
       );
     });
 
+    test(
+      'cara letak wajib untuk sudut foto dan dilarang untuk manual',
+      () async {
+        await database.customStatement(parcelSql());
+        for (final sql in [
+          vertexSql(0, method: "'direct'"),
+          vertexSql(0, source: "'photo'", method: 'NULL'),
+          vertexSql(0, source: "'photo'", method: "'lain'"),
+        ]) {
+          await expectLater(
+            database.customStatement(sql),
+            rejectedWith(check),
+            reason: sql,
+          );
+        }
+        await database.customStatement(
+          vertexSql(0, source: "'photo'", method: "'offset'"),
+        );
+      },
+    );
+
+    test('sudut manual tidak boleh punya akurasi atau waktu foto', () async {
+      await database.customStatement(parcelSql());
+      for (final sql in [
+        vertexSql(0, accuracy: 3.4),
+        vertexSql(0, capturedAt: 1000),
+        // Akurasi negatif dan waktu nol juga bukan nilai yang sah.
+        vertexSql(0, source: "'photo'", accuracy: -1),
+        vertexSql(0, source: "'photo'", capturedAt: 0),
+      ]) {
+        await expectLater(
+          database.customStatement(sql),
+          rejectedWith(check),
+          reason: sql,
+        );
+      }
+      // Keduanya boleh kosong satu per satu.
+      await database.customStatement(
+        vertexSql(0, source: "'photo'", accuracy: 3.4),
+      );
+    });
+
     test('pencarian sudut menurut foto memakai indeks', () async {
       final plan = await database
           .customSelect(
@@ -217,6 +267,41 @@ void main() {
           .map((row) => row.read<String>('detail'))
           .get();
       expect(plan.join(), contains('ix_parcel_vertices_photo'));
+    });
+
+    test('relasi foto wajib menunjuk bidang dan foto yang ada', () async {
+      await database.customStatement(parcelSql());
+      for (final values in ["'a', 'x'", "'x', 'a'"]) {
+        await expectLater(
+          database.customStatement(
+            'INSERT INTO parcel_photos VALUES ($values)',
+          ),
+          rejectedWith(787),
+        );
+      }
+      await expectLater(
+        database.customStatement(
+          "INSERT INTO parcel_photos VALUES ('a', NULL)",
+        ),
+        rejectedWith(1299),
+      );
+      expect(await count(database, 'parcel_photos'), 0);
+    });
+
+    test('pencarian relasi dari dua arah memakai indeks', () async {
+      Future<String> planOf(String column) async {
+        final plan = await database
+            .customSelect(
+              'EXPLAIN QUERY PLAN SELECT * FROM parcel_photos '
+              "WHERE $column = 'x'",
+            )
+            .map((row) => row.read<String>('detail'))
+            .get();
+        return plan.join();
+      }
+
+      expect(await planOf('parcel_id'), contains('PRIMARY KEY'));
+      expect(await planOf('photo_id'), contains('ix_parcel_photos_photo'));
     });
 
     test('menghapus bidang hanya menghapus sudutnya sendiri', () async {
@@ -279,7 +364,7 @@ void main() {
     });
 
     for (final (version, expected) in [
-      (4, DatabaseFailure.newerVersion),
+      (7, DatabaseFailure.newerVersion),
       (-1, DatabaseFailure.migrationMissing),
     ]) {
       test('versi $version ditolak tanpa mengubah isinya', () async {

@@ -35,3 +35,11 @@ renameParcelById:
 UPDATE parcels
 SET name = :name, updated_at = max(created_at, :updatedAt)
 WHERE id = :id;
+
+-- Foto dokumentasi satu bidang, urutannya sama dengan daftar titik foto.
+parcelDocumentation:
+SELECT photo_points.*
+FROM parcel_photos
+INNER JOIN photo_points ON photo_points.id = parcel_photos.photo_id
+WHERE parcel_photos.parcel_id = :parcelId
+ORDER BY photo_points.captured_at DESC, photo_points.number DESC;

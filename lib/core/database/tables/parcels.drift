@@ -47,11 +47,32 @@ CREATE TABLE parcel_vertices (
   -- sedangkan koordinat dan asal di atas tidak berubah.
   source_photo_id TEXT REFERENCES photo_points (id) ON DELETE SET NULL,
 
+  -- Cara letak foto asalnya didapat, disalin saat sudut dibuat. Tetap ada
+  -- setelah foto dihapus, supaya perkiraan tidak dikira hasil GPS.
+  source_method TEXT CHECK (source_method IN ('direct', 'offset')),
+
+  -- Akurasi mendatar posisi HP dalam meter, disalin saat sudut dibuat.
+  -- Kosong berarti tidak diketahui, bukan nol. Tetap ada setelah foto dihapus.
+  source_accuracy_m REAL CHECK (source_accuracy_m >= 0),
+
+  -- Waktu memotret foto asal, dalam milidetik UTC sejak 1970.
+  source_captured_at INTEGER CHECK (source_captured_at > 0),
+
   -- Satu nomor hanya boleh dipakai sekali di bidang yang sama.
   PRIMARY KEY (parcel_id, sequence),
 
-  -- Sudut yang ditandai di peta tidak boleh menunjuk titik foto.
-  CHECK (source_type = 'photo' OR source_photo_id IS NULL)
+  -- Sudut yang ditandai di peta tidak boleh punya keterangan foto.
+  -- Sudut dari foto selalu diketahui caranya.
+  CHECK (
+    (source_type = 'photo' AND source_method IS NOT NULL)
+    OR (
+      source_type = 'manual'
+      AND source_photo_id IS NULL
+      AND source_method IS NULL
+      AND source_accuracy_m IS NULL
+      AND source_captured_at IS NULL
+    )
+  )
 ) WITHOUT ROWID, STRICT AS ParcelVertexRow;
 
 -- Mempercepat daftar yang diurutkan dari bidang terbaru.
@@ -61,3 +82,20 @@ CREATE INDEX IF NOT EXISTS ix_parcels_created ON parcels (created_at, id);
 -- Indeks ini juga mempercepat pencarian saat titik foto dihapus.
 CREATE UNIQUE INDEX IF NOT EXISTS ix_parcel_vertices_photo
   ON parcel_vertices (source_photo_id, parcel_id);
+
+-- Foto dokumentasi bidang. Terpisah dari asal sudut di atas, jadi satu foto
+-- boleh menjadi asal sudut, dokumentasi, keduanya, atau tidak keduanya.
+CREATE TABLE parcel_photos (
+  -- Bidang yang didokumentasikan. Relasi ikut terhapus bersama bidangnya.
+  parcel_id TEXT NOT NULL REFERENCES parcels (id) ON DELETE CASCADE,
+
+  -- Titik foto yang ditautkan. Relasi ikut terhapus bersama titik fotonya.
+  photo_id TEXT NOT NULL REFERENCES photo_points (id) ON DELETE CASCADE,
+
+  -- Satu foto hanya tertaut sekali ke bidang yang sama.
+  PRIMARY KEY (parcel_id, photo_id)
+) WITHOUT ROWID, STRICT AS ParcelPhotoRow;
+
+-- Mempercepat pencarian relasi saat titik foto dihapus.
+-- Pencarian menurut bidang sudah dilayani kunci utama.
+CREATE INDEX IF NOT EXISTS ix_parcel_photos_photo ON parcel_photos (photo_id);

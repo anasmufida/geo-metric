@@ -17,6 +17,10 @@ QueryExecutor openDatabaseFile([
 // Tidak terlihat aplikasi lain dan tidak dibersihkan seperti cache.
 Future<Directory> locateDataFolder() => getApplicationSupportDirectory();
 
+// Folder cache pribadi aplikasi untuk berkas ekspor. Sistem boleh
+// membersihkannya, dan isinya tidak ikut dicadangkan.
+Future<Directory> locateExportRoot() => getTemporaryDirectory();
+
 // Letak berkas database.
 Future<File> locateDatabaseFile() async {
   final folder = await locateDataFolder();

@@ -18,8 +18,8 @@ class PhotoDao extends DatabaseAccessor<AppDatabase> with _$PhotoDaoMixin {
         await into(photoPoints).insert(build(number));
       });
 
-  // Menghapus satu titik. SQLite mengosongkan rujukan di sudut bidang,
-  // sedangkan koordinat sudutnya tetap.
+  // Menghapus satu titik. SQLite mengosongkan rujukan di sudut bidang dan
+  // menghapus relasi dokumentasinya, sedangkan koordinat sudutnya tetap.
   Future<int> deletePhotoById(String id) =>
       (delete(photoPoints)..where((row) => row.id.equals(id))).go();
 }
